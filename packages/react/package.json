@@ -1,0 +1,68 @@
+{
+  "name": "@editio-ui/react",
+  "version": "0.1.1",
+  "description": "Headless, accessible React components, plus an editorial design layer (plain CSS) for print-style sites.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./editorial.css": "./dist/editorial.css",
+    "./fonts.css": "./dist/editorial-fonts.css",
+    "./editorial/*": "./dist/editorial/*",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-css.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
+    "react": ">=18",
+    "react-dom": ">=18",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "react",
+    "editorial",
+    "ui-library",
+    "headless-ui",
+    "typography",
+    "css",
+    "typescript"
+  ],
+  "homepage": "https://www.npmjs.com/package/@editio-ui/react"
+}

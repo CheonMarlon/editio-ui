@@ -1,0 +1,360 @@
+/* ==========================================================================
+   Checkboxes, switches, radios. All three are native inputs with
+   appearance: none, so keyboard, forms and labels keep working.
+   ========================================================================== */
+
+/* @variant choices/base */
+.ed-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  font: 500 1.0625rem/1.3 var(--ed-font-text);
+  color: var(--ed-ink);
+  cursor: pointer;
+}
+.ed-check,
+.ed-radio,
+.ed-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  margin: 0;
+  color: var(--ed-ink);
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s, --ed-r 0.35s var(--ed-ease);
+}
+.ed-check::before, .ed-check::after,
+.ed-radio::before, .ed-radio::after,
+.ed-switch::before, .ed-switch::after { content: ""; position: absolute; }
+.ed-check:focus-visible,
+.ed-radio:focus-visible,
+.ed-switch:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 4px; }
+.ed-check:disabled,
+.ed-radio:disabled,
+.ed-switch:disabled { opacity: 0.38; cursor: not-allowed; }
+.ed-check:disabled ~ *, .ed-radio:disabled ~ *, .ed-switch:disabled ~ * { opacity: 0.55; }
+
+/* Layout helpers: stack = vertical list, row = wrapping inline set. */
+.ed-stack { display: grid; gap: 1rem; justify-items: start; }
+.ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; }
+
+/* Wrapper for choices whose face is text (chips, tabs, plans). The input
+   covers the label so the whole thing is one hit target. */
+.ed-choice { position: relative; display: inline-flex; cursor: pointer; }
+.ed-choice > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ed-choice > input:focus-visible + span { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+/* @end */
+
+/* ---------- checkboxes ---------- */
+
+/* @variant checkboxes/base */
+.ed-check {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--ed-radius);
+}
+/* @end */
+
+/* @variant checkboxes/tick */
+/* Solid ink square, square-cap tick. Mixed state shows a dash. */
+.ed-check[data-variant="tick"]::after {
+  inset: 0;
+  background: var(--ed-paper);
+  -webkit-mask: var(--ed-i-check) center / 74% no-repeat;
+  mask: var(--ed-i-check) center / 74% no-repeat;
+  transform: scale(0);
+  transition: transform 0.22s var(--ed-ease);
+}
+.ed-check[data-variant="tick"]:checked,
+.ed-check[data-variant="tick"]:indeterminate { background: var(--ed-ink); }
+.ed-check[data-variant="tick"]:checked::after { transform: scale(1); }
+.ed-check[data-variant="tick"]:indeterminate::after {
+  -webkit-mask: linear-gradient(#000 0 0) center / 52% 2.5px no-repeat;
+  mask: linear-gradient(#000 0 0) center / 52% 2.5px no-repeat;
+  transform: scale(1);
+}
+/* @end */
+
+/* @variant checkboxes/proof */
+/* A pen X that overshoots the box, like marking up a proof. */
+.ed-check[data-variant="proof"]::before,
+.ed-check[data-variant="proof"]::after {
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 3px;
+  background: var(--ed-accent);
+  transform: translate(-50%, -50%) rotate(45deg) scaleX(0);
+  transition: transform 0.26s var(--ed-ease);
+}
+.ed-check[data-variant="proof"]::after { transform: translate(-50%, -50%) rotate(-45deg) scaleX(0); transition-delay: 0.09s; }
+.ed-check[data-variant="proof"]:checked::before { transform: translate(-50%, -50%) rotate(45deg) scaleX(1); }
+.ed-check[data-variant="proof"]:checked::after { transform: translate(-50%, -50%) rotate(-45deg) scaleX(1); }
+/* @end */
+
+/* @variant checkboxes/strike */
+/* Done items get struck through in the accent colour. Put the label text in the span. */
+.ed-check[data-variant="strike"] { width: 1.15rem; height: 1.15rem; }
+.ed-check[data-variant="strike"]::after {
+  inset: 3px;
+  background: var(--ed-ink);
+  transform: scale(0);
+  transition: transform 0.2s var(--ed-ease);
+}
+.ed-check[data-variant="strike"]:checked::after { transform: scale(1); }
+.ed-check[data-variant="strike"] + span {
+  background: linear-gradient(var(--ed-accent), var(--ed-accent)) 0 54% / 0% 3px no-repeat;
+  transition: background-size 0.4s var(--ed-ease), color 0.3s;
+}
+.ed-check[data-variant="strike"]:checked + span { background-size: 100% 3px; color: var(--ed-ink-2); }
+/* @end */
+
+/* @variant checkboxes/circled */
+/* Ellipse that gets circled in marker when ticked. */
+.ed-check[data-variant="circled"] { width: 2.4rem; height: 1.7rem; border-radius: 50%; }
+.ed-check[data-variant="circled"]::before {
+  inset: -14% -9%;
+  background: var(--ed-accent);
+  -webkit-mask: var(--ed-i-scribble) center / 100% 100% no-repeat;
+  mask: var(--ed-i-scribble) center / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.5s var(--ed-ease);
+}
+.ed-check[data-variant="circled"]:checked::before { clip-path: inset(0 0 0 0); }
+/* @end */
+
+/* @variant checkboxes/dots */
+/* Halftone fill. The dots swell until the box reads as solid. */
+.ed-check[data-variant="dots"] {
+  --ed-r: 0px;
+  background: radial-gradient(circle at center, var(--ed-ink) var(--ed-r), transparent calc(var(--ed-r) + 0.5px)) center / 5px 5px;
+}
+.ed-check[data-variant="dots"]:checked { --ed-r: 3px; }
+.ed-check[data-variant="dots"]:indeterminate { --ed-r: 1.2px; }
+/* @end */
+
+/* @variant checkboxes/bracket */
+/* Typewriter brackets. [ ] becomes [×]. */
+.ed-check[data-variant="bracket"] { width: 2.9rem; height: 1.5rem; border: 0; }
+.ed-check[data-variant="bracket"]::before {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  content: "[ ]";
+  font: 700 1.1rem/1 var(--ed-font-mono);
+  white-space: pre;
+}
+.ed-check[data-variant="bracket"]:checked::before { content: "[×]"; color: var(--ed-accent); }
+.ed-check[data-variant="bracket"]:indeterminate::before { content: "[–]"; }
+/* @end */
+
+/* @variant checkboxes/chip */
+/* A topic filter. Wrap input and span in .ed-choice. */
+.ed-check[data-variant="chip"] { width: 100%; height: 100%; border: 0; opacity: 0; }
+.ed-check[data-variant="chip"] + span {
+  display: inline-block;
+  padding: 0.55em 1.05em;
+  font: 700 0.75rem/1 var(--ed-font-display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+  border: 1.5px solid var(--ed-ink);
+  border-radius: 999px;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ed-choice:hover > .ed-check[data-variant="chip"] + span { background: var(--ed-paper-2); }
+.ed-check[data-variant="chip"]:checked + span { background: var(--ed-ink); color: var(--ed-paper); }
+/* @end */
+
+/* ---------- switches ---------- */
+
+/* @variant switches/slug */
+/* Newspaper slug: a block slides across a boxed ON/OFF. */
+.ed-switch[data-variant="slug"] { width: 4.9rem; height: 2.1rem; border: 1.5px solid currentColor; border-radius: var(--ed-radius); }
+.ed-switch[data-variant="slug"]::before {
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  background: var(--ed-ink);
+  transition: transform 0.3s var(--ed-ease);
+}
+.ed-switch[data-variant="slug"]::after {
+  content: "OFF";
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 0.66rem/1 var(--ed-font-mono);
+  letter-spacing: 0.12em;
+}
+.ed-switch[data-variant="slug"]:checked { background: var(--ed-accent); border-color: var(--ed-ink); color: var(--ed-on-accent); }
+.ed-switch[data-variant="slug"]:checked::before { transform: translateX(100%); background: var(--ed-on-accent); }
+.ed-switch[data-variant="slug"]:checked::after { content: "ON"; right: auto; left: 0; }
+/* @end */
+
+/* @variant switches/rule */
+/* A hairline with a square slider. */
+.ed-switch[data-variant="rule"] {
+  width: 3rem;
+  height: 1.5rem;
+  background: linear-gradient(currentColor 0 0) center / 100% var(--ed-hair) no-repeat;
+}
+.ed-switch[data-variant="rule"]::after {
+  top: 50%;
+  left: 0;
+  width: 1.05rem;
+  height: 1.05rem;
+  background: var(--ed-ink);
+  transform: translate(0, -50%);
+  transition: transform 0.3s var(--ed-ease), background-color 0.25s;
+}
+.ed-switch[data-variant="rule"]:checked::after { transform: translate(1.95rem, -50%); background: var(--ed-accent); box-shadow: 0 0 0 1.5px var(--ed-ink); }
+/* @end */
+
+/* @variant switches/plate */
+/* Boxed track with a hard offset shadow, like a printing plate. */
+.ed-switch[data-variant="plate"] {
+  width: 3.7rem;
+  height: 1.9rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--ed-radius);
+  box-shadow: 3px 3px 0 var(--ed-ink);
+}
+.ed-switch[data-variant="plate"]::after {
+  top: 3px;
+  left: 3px;
+  width: calc(1.9rem - 9px);
+  height: calc(1.9rem - 9px);
+  background: var(--ed-ink);
+  transition: transform 0.3s var(--ed-ease), background-color 0.25s;
+}
+.ed-switch[data-variant="plate"]:checked { background: var(--ed-accent); }
+.ed-switch[data-variant="plate"]:checked::after { transform: translateX(1.8rem); }
+/* @end */
+
+/* @variant switches/dots */
+/* Empty when off. Halftone fills the track when on. */
+.ed-switch[data-variant="dots"] {
+  --ed-r: 0px;
+  width: 3.7rem;
+  height: 1.9rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: radial-gradient(circle at center, var(--ed-ink) var(--ed-r), transparent calc(var(--ed-r) + 0.5px)) 0 0 / 5px 5px;
+}
+.ed-switch[data-variant="dots"]::after {
+  top: 3px;
+  left: 3px;
+  width: calc(1.9rem - 9px);
+  height: calc(1.9rem - 9px);
+  border-radius: 50%;
+  background: var(--ed-paper);
+  box-shadow: 0 0 0 1.5px var(--ed-ink);
+  transition: transform 0.3s var(--ed-ease);
+}
+.ed-switch[data-variant="dots"]:checked { --ed-r: 3px; }
+.ed-switch[data-variant="dots"]:checked::after { transform: translateX(1.8rem); }
+/* @end */
+
+/* ---------- radios ---------- */
+
+/* @variant radios/base */
+.ed-radio { width: 1.55rem; height: 1.55rem; border: 1.5px solid currentColor; border-radius: 50%; }
+/* @end */
+
+/* @variant radios/ring */
+/* Plain ring and dot. The dot is the accent colour with an ink halo. */
+.ed-radio[data-variant="ring"]::after {
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--ed-ink);
+  transform: scale(0);
+  transition: transform 0.22s var(--ed-ease);
+}
+.ed-radio[data-variant="ring"]:checked::after { transform: scale(1); }
+/* @end */
+
+/* @variant radios/numeral */
+/* Roman numerals in italic Didone. Set data-n on each input. */
+.ed-radio[data-variant="numeral"] { width: 2.7rem; height: 2.7rem; border-width: 1px; border-radius: var(--ed-radius); }
+.ed-radio[data-variant="numeral"]::before {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  content: attr(data-n);
+  font: italic 500 1.3rem/1 var(--ed-font-swash);
+  color: var(--ed-ink);
+  transition: color 0.2s;
+}
+.ed-radio[data-variant="numeral"]:hover { background: var(--ed-paper-2); }
+.ed-radio[data-variant="numeral"]:checked { background: var(--ed-ink); }
+.ed-radio[data-variant="numeral"]:checked::before { color: var(--ed-paper); }
+/* @end */
+
+/* @variant radios/target */
+/* Registration target. Crosshair appears when selected. */
+.ed-radio[data-variant="target"] { width: 1.9rem; height: 1.9rem; }
+.ed-radio[data-variant="target"]::before {
+  inset: 50% -5px auto;
+  height: 1.5px;
+  background: var(--ed-ink);
+  transform: scaleX(0);
+  transition: transform 0.25s var(--ed-ease);
+}
+.ed-radio[data-variant="target"]::after {
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--ed-accent);
+  box-shadow: 0 0 0 1.5px var(--ed-ink);
+  transform: scale(0);
+  transition: transform 0.25s var(--ed-ease);
+}
+.ed-radio[data-variant="target"]:checked::before { transform: scaleX(1); }
+.ed-radio[data-variant="target"]:checked::after { transform: scale(1); }
+/* @end */
+
+/* @variant radios/tab */
+/* Section tabs. Heavy underline marks the current edition. */
+.ed-radio[data-variant="tab"] { width: 100%; height: 100%; border: 0; border-radius: 0; opacity: 0; }
+.ed-radio[data-variant="tab"] + span {
+  display: block;
+  padding: 0.7em 0.1em 0.6em;
+  font: 800 0.8125rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink-2);
+  border-bottom: 4px solid transparent;
+  transition: color 0.2s, border-color 0.25s;
+}
+.ed-choice:hover > .ed-radio[data-variant="tab"] + span { color: var(--ed-ink); }
+.ed-radio[data-variant="tab"]:checked + span { color: var(--ed-ink); border-bottom-color: var(--ed-accent); }
+/* @end */
+
+/* @variant radios/plan */
+/* Selectable tier cards. Selected card inverts and picks up the offset shadow. */
+.ed-radio[data-variant="plan"] { width: 100%; height: 100%; border: 0; border-radius: 0; opacity: 0; }
+.ed-radio[data-variant="plan"] + span {
+  display: grid;
+  gap: 0.35em;
+  min-width: 9.5rem;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1.5px solid var(--ed-ink);
+  border-radius: var(--ed-radius);
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+  transition: transform 0.25s var(--ed-ease), box-shadow 0.25s var(--ed-ease), background-color 0.2s, color 0.2s;
+}
+.ed-radio[data-variant="plan"] + span b { font: 800 0.75rem/1 var(--ed-font-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.ed-radio[data-variant="plan"] + span i { font: italic 500 1.9rem/1 var(--ed-font-swash); }
+.ed-radio[data-variant="plan"] + span small { font: 500 0.75rem/1.3 var(--ed-font-mono); opacity: 0.7; }
+.ed-choice:hover > .ed-radio[data-variant="plan"] + span { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ed-ink); }
+.ed-radio[data-variant="plan"]:checked + span { background: var(--ed-ink); color: var(--ed-paper); box-shadow: 5px 5px 0 var(--ed-accent); transform: translate(-3px, -3px); }
+/* @end */

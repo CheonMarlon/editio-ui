@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2a"/><stop offset="0.55" stop-color="#9a9a9a"/><stop offset="1" stop-color="#e6e6e6"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a5a5a"/><stop offset="1" stop-color="#0c0c0c"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/>
+      <feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.55 -0.12"/>
+    </filter>
+  </defs>
+  <rect width="320" height="400" fill="url(#sky)"/>
+  <circle cx="214" cy="228" r="92" fill="url(#sun)"/>
+  <circle cx="214" cy="228" r="22" fill="#fff"/>
+  <path d="M0 252 L38 226 L66 240 L104 214 L140 244 L160 252 Z" fill="#3b3b3b"/>
+  <path d="M250 252 L282 232 L320 248 L320 252 Z" fill="#2c2c2c"/>
+  <rect y="252" width="320" height="148" fill="url(#sea)"/>
+  <g fill="#fff" opacity="0.55">
+    <rect x="176" y="258" width="76" height="2"/><rect x="190" y="266" width="52" height="2"/><rect x="170" y="276" width="90" height="2"/>
+    <rect x="196" y="288" width="40" height="2"/><rect x="182" y="302" width="64" height="2"/><rect x="200" y="320" width="30" height="2"/>
+  </g>
+  <g fill="#0a0a0a">
+    <path d="M62 262 L74 288 L206 288 L222 262 Z"/>
+    <rect x="92" y="240" width="96" height="22"/>
+    <rect x="108" y="224" width="58" height="16"/>
+    <rect x="130" y="206" width="12" height="18"/>
+    <rect x="110" y="196" width="6" height="28"/>
+  </g>
+  <g fill="#fff" opacity="0.85">
+    <rect x="98" y="247" width="8" height="6"/><rect x="112" y="247" width="8" height="6"/><rect x="126" y="247" width="8" height="6"/>
+    <rect x="140" y="247" width="8" height="6"/><rect x="154" y="247" width="8" height="6"/><rect x="168" y="247" width="8" height="6"/>
+    <rect x="116" y="229" width="8" height="6"/><rect x="130" y="229" width="8" height="6"/><rect x="144" y="229" width="8" height="6"/>
+  </g>
+  <rect width="320" height="400" filter="url(#grain)" opacity="0.5"/>
+</svg>

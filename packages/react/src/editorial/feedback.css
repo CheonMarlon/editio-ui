@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Feedback: notices, progress and loading states. Plain elements, one
+   class each. Motion stops under prefers-reduced-motion.
+   ========================================================================== */
+
+/* @variant feedback/note */
+/* Editor's note. A heavy rule draws down the side when it appears.
+   data-tone: correction, solid. */
+.ed-note {
+  position: relative;
+  max-width: 36rem;
+  padding: 1.05rem 1.25rem 1.15rem 1.65rem;
+  color: var(--ed-ink);
+  background: var(--ed-paper-2);
+}
+.ed-note::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--ed-accent);
+  transform-origin: top;
+  animation: ed-note-draw 0.7s var(--ed-ease) both;
+}
+.ed-note__label {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  margin: 0 0 0.55rem;
+  font: 700 0.6875rem/1 var(--ed-font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ed-note__label::before { content: ""; width: 0.5rem; height: 0.5rem; background: currentColor; rotate: 45deg; }
+.ed-note p:not(.ed-note__label) { margin: 0; font: 400 1.0625rem/1.55 var(--ed-font-text); }
+.ed-note[data-tone="correction"]::before { background: var(--ed-hot); }
+.ed-note[data-tone="solid"] { color: var(--ed-paper); background: var(--ed-ink); }
+@keyframes ed-note-draw { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .ed-note::before { animation: none; } }
+/* @end */
+
+/* @variant feedback/live */
+/* Live banner. The dot gives off a ring every couple of seconds. */
+.ed-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  padding: 0.75rem 1.1rem;
+  color: var(--ed-paper);
+  background: var(--ed-ink);
+}
+.ed-live__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  font: 800 0.6875rem/1 var(--ed-font-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ed-live__tag::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--ed-accent);
+  animation: ed-live-ring 1.9s ease-out infinite;
+}
+.ed-live__text { flex: 1; min-width: 12rem; margin: 0; font: 600 0.95rem/1.3 var(--ed-font-text); }
+.ed-live a { color: inherit; text-underline-offset: 0.2em; }
+.ed-live time { font: 500 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+@keyframes ed-live-ring { 0% { box-shadow: 0 0 0 0 var(--ed-accent); } 70%, 100% { box-shadow: 0 0 0 0.7rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .ed-live__tag::before { animation: none; } }
+/* @end */
+
+/* @variant feedback/toast */
+/* Toast. Rises in, waits, leaves, with a hairline counting down. It pauses
+   while hovered or focused. Remove "infinite" in real use: one run is enough. */
+.ed-toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(100%, 25rem);
+  padding: 1rem 1.15rem 1.2rem;
+  overflow: hidden;
+  color: var(--ed-paper);
+  background: var(--ed-ink);
+  box-shadow: 5px 5px 0 var(--ed-accent);
+  animation: ed-toast 7s var(--ed-ease) var(--ed-loop, 1) both;
+}
+.ed-toast::before { content: ""; width: 0.55rem; height: 0.55rem; background: var(--ed-accent); rotate: 45deg; }
+.ed-toast::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--ed-accent);
+  transform-origin: left;
+  animation: ed-toast-bar 7s linear var(--ed-loop, 1) both;
+}
+.ed-toast p { margin: 0; font: 500 0.9375rem/1.35 var(--ed-font-text); }
+.ed-toast b { display: block; font: 800 0.6875rem/1.2 var(--ed-font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+.ed-toast button {
+  padding: 0.3em 0;
+  font: 700 0.6875rem/1 var(--ed-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid currentColor;
+  cursor: pointer;
+}
+.ed-toast button:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+.ed-toast:hover, .ed-toast:hover::after,
+.ed-toast:focus-within, .ed-toast:focus-within::after { animation-play-state: paused; }
+@keyframes ed-toast {
+  0% { opacity: 0; transform: translateY(1.2rem); }
+  6%, 90% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(0.6rem); visibility: hidden; }
+}
+@keyframes ed-toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .ed-toast, .ed-toast::after { animation: none; } }
+/* @end */
+
+/* @variant feedback/progress */
+/* Progress bar on a plain element with role="progressbar". Set --v from 0 to
+   100. data-state="busy" is the unknown-length version: drop the aria-value
+   attributes and it slides back and forth. */
+.ed-meter { display: grid; gap: 0.55rem; max-width: 28rem; color: var(--ed-ink); }
+.ed-meter__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font: 600 0.75rem/1 var(--ed-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.ed-bar { --v: 64; position: relative; height: 0.95rem; overflow: hidden; border: 1.5px solid currentColor; border-radius: var(--ed-radius); }
+.ed-bar > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--ed-ink) 25%, color-mix(in srgb, var(--ed-ink) 65%, var(--ed-paper)) 25% 50%, var(--ed-ink) 50% 75%, color-mix(in srgb, var(--ed-ink) 65%, var(--ed-paper)) 75%) 0 0 / 0.9rem 0.9rem;
+  clip-path: inset(0 calc(100% - var(--v) * 1%) 0 0);
+  animation: ed-bar-grow 1.2s var(--ed-ease) both, ed-bar-run 0.9s linear infinite;
+}
+.ed-bar[data-state="busy"] > span { width: 34%; clip-path: none; animation: ed-bar-slide 1.5s var(--ed-ease) infinite alternate, ed-bar-run 0.9s linear infinite; }
+@keyframes ed-bar-grow { from { clip-path: inset(0 100% 0 0); } }
+@keyframes ed-bar-run { to { background-position: 0.9rem 0; } }
+@keyframes ed-bar-slide { from { transform: translateX(0); } to { transform: translateX(194%); } }
+@media (prefers-reduced-motion: reduce) { .ed-bar > span { animation: none; } }
+/* @end */
+
+/* @variant feedback/reading */
+/* Reading progress. The bar is driven by scroll with CSS alone. Browsers
+   without scroll-driven animations simply do not draw it. Add data-page to
+   pin it to the top of the window instead of a scroll box. */
+.ed-reader { position: relative; max-height: 17rem; overflow-y: auto; color: var(--ed-ink); border: var(--ed-hair) solid var(--ed-ink); }
+.ed-reader:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+.ed-reader__bar { position: sticky; top: 0; z-index: 2; height: 4px; margin-bottom: -4px; background: var(--ed-accent); transform: scaleX(0); transform-origin: left; }
+.ed-reader__body { padding: 1.1rem 1.25rem 1.4rem; font: 400 1.0625rem/1.6 var(--ed-font-text); }
+.ed-reader__body > :first-child { margin-top: 0; }
+.ed-reader__body > :last-child { margin-bottom: 0; }
+.ed-reader__bar[data-page] { position: fixed; inset: 0 0 auto; margin: 0; }
+@supports (animation-timeline: scroll()) {
+  .ed-reader__bar { animation: ed-read linear both; animation-timeline: scroll(nearest block); }
+  .ed-reader__bar[data-page] { animation-timeline: scroll(root block); }
+}
+@keyframes ed-read { to { transform: scaleX(1); } }
+/* @end */
+
+/* @variant feedback/skeleton */
+/* Loading placeholder. Dot-screen picture, ruled lines, one soft sweep of
+   light. Put aria-busy="true" on it and keep a hidden "Loading" label. */
+.ed-skel { display: grid; gap: 0.8rem; width: 22rem; max-width: 100%; color: var(--ed-ink); }
+.ed-skel > :not(.ed-vh) { position: relative; overflow: hidden; background-color: var(--ed-paper-2); }
+.ed-skel > :not(.ed-vh)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ed-paper) 85%, transparent) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: ed-shimmer 1.7s ease-in-out infinite;
+}
+.ed-skel__img { aspect-ratio: 4 / 3; background-image: radial-gradient(circle, var(--ed-tint) 1.3px, transparent 1.6px); background-size: 7px 7px; }
+.ed-skel__line { height: 0.8rem; }
+.ed-skel__line[data-size="lg"] { height: 1.5rem; }
+.ed-skel__line[data-w="60"] { width: 60%; }
+.ed-skel__line[data-w="35"] { width: 35%; }
+@keyframes ed-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .ed-skel > :not(.ed-vh)::after { animation: none; } }
+/* @end */
+
+/* @variant feedback/loader */
+/* Three small loaders: a tapering ring, three halftone dots and a type cursor.
+   Give each role="status" and a hidden label. */
+.ed-ring {
+  display: inline-block;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--ed-ink);
+  background: conic-gradient(from 0deg, transparent 0 15%, currentColor);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  animation: ed-ring-spin 0.95s linear infinite;
+}
+.ed-dots-load { display: inline-flex; gap: 0.5rem; color: var(--ed-ink); }
+.ed-dots-load span { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: currentColor; animation: ed-dot-pulse 1.2s ease-in-out infinite; }
+.ed-dots-load span:nth-child(2) { animation-delay: 0.16s; }
+.ed-dots-load span:nth-child(3) { animation-delay: 0.32s; }
+.ed-caret-load { display: inline-flex; align-items: center; gap: 0.5em; font: 500 0.875rem/1 var(--ed-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ed-ink); }
+.ed-caret-load::after { content: ""; width: 0.6em; height: 1.15em; background: currentColor; animation: ed-caret-blink 1s steps(1) infinite; }
+@keyframes ed-ring-spin { to { transform: rotate(360deg); } }
+@keyframes ed-dot-pulse { 0%, 80%, 100% { transform: scale(0.35); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+@keyframes ed-caret-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ed-ring { animation-duration: 3s; }
+  .ed-dots-load span { animation: none; opacity: 0.7; transform: none; }
+  .ed-caret-load::after { animation: none; }
+}
+/* @end */
+
+/* @variant feedback/steps */
+/* Steps in an <ol>. data-state="done" fills and draws its rule forward;
+   aria-current="step" marks where you are. */
+.ed-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(5.5rem, 1fr); max-width: 44rem; margin: 0; padding: 0; overflow-x: auto; list-style: none; counter-reset: ed-step; }
+.ed-steps li {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  counter-increment: ed-step;
+  font: 800 0.6875rem/1.2 var(--ed-font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ed-ink-2);
+}
+.ed-steps li::before {
+  content: counter(ed-step, decimal-leading-zero);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  font: 600 0.75rem/1 var(--ed-font-mono);
+  letter-spacing: 0.04em;
+  background: var(--ed-paper);
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: background-color 0.3s, color 0.3s;
+}
+.ed-steps li::after {
+  content: "";
+  position: absolute;
+  top: 1.15rem;
+  left: 2.3rem;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(var(--ed-ink), var(--ed-ink)) 0 0 / 0 100% no-repeat, var(--ed-tint);
+}
+.ed-steps li:last-child::after { display: none; }
+.ed-steps li[data-state="done"] { color: var(--ed-ink); }
+.ed-steps li[data-state="done"]::before { color: var(--ed-paper); background: var(--ed-ink); border-color: var(--ed-ink); }
+.ed-steps li[data-state="done"]::after { background-size: 100% 100%, auto; animation: ed-step-draw 0.9s var(--ed-ease) 0.2s both; }
+.ed-steps li[aria-current="step"] { color: var(--ed-ink); }
+.ed-steps li[aria-current="step"]::before {
+  color: var(--ed-on-accent);
+  background: var(--ed-accent);
+  border-color: var(--ed-ink);
+  animation: ed-step-ring 2.2s ease-out infinite;
+}
+@keyframes ed-step-draw { from { background-size: 0 100%, auto; } }
+@keyframes ed-step-ring { 0% { box-shadow: 0 0 0 0 var(--ed-accent-tint); } 70%, 100% { box-shadow: 0 0 0 0.6rem transparent; } }
+@media (prefers-reduced-motion: reduce) { .ed-steps li::after, .ed-steps li::before { animation: none !important; } }
+/* @end */

@@ -1,0 +1,395 @@
+/* ==========================================================================
+   Showcase: page-sized pieces. Covers, indexes, cards, galleries, charts,
+   tables and timelines. Native elements and CSS; scroll-driven effects are
+   progressive enhancement and fall back to a still page.
+   ========================================================================== */
+
+/* @variant showcase/cover */
+/* Cover story. Text lines settle in one after another, the picture is
+   uncovered like a curtain going up. */
+.ed-cover { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(1.2rem, 3vw, 2.4rem); align-items: end; color: var(--ed-ink); }
+.ed-cover__text { display: grid; gap: 1.1rem; justify-items: start; }
+.ed-cover__text > * { margin: 0; animation: ed-cover-in 0.85s var(--ed-ease) both; }
+.ed-cover__text > :nth-child(2) { animation-delay: 0.1s; }
+.ed-cover__text > :nth-child(3) { animation-delay: 0.2s; }
+.ed-cover__text > :nth-child(4) { animation-delay: 0.3s; }
+.ed-cover__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; }
+.ed-cover__media { margin: 0; animation: ed-cover-curtain 1.2s var(--ed-ease) 0.15s both; }
+.ed-cover__media figcaption { margin-top: 0.55rem; font: 500 0.6875rem/1.4 var(--ed-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ed-ink-2); }
+@keyframes ed-cover-in { from { opacity: 0; transform: translateY(1.1rem); } }
+@keyframes ed-cover-curtain { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .ed-cover__text > *, .ed-cover__media { animation: none; } }
+/* @end */
+
+/* @variant showcase/index */
+/* Hover index. Rows list stories; the one you point at slides a picture out
+   and the rest step back. The picture is a placeholder until you add an <img>.
+   Works with keyboard focus too. */
+.ed-index { max-width: 46rem; margin: 0; padding: 0; list-style: none; color: var(--ed-ink); border-top: var(--ed-thick) solid var(--ed-ink); counter-reset: ed-idx; }
+.ed-index li { counter-increment: ed-idx; border-bottom: var(--ed-hair) solid var(--ed-ink); transition: opacity 0.35s; }
+.ed-index:has(a:is(:hover, :focus-visible)) li:not(:has(a:is(:hover, :focus-visible))) { opacity: 0.3; }
+.ed-index a {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+.ed-index a:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.ed-index a::before { content: counter(ed-idx, decimal-leading-zero); font: 600 0.75rem/1 var(--ed-font-mono); color: var(--ed-ink-2); }
+.ed-index a::after {
+  content: "";
+  width: 1.2rem;
+  height: 1.2rem;
+  background: currentColor;
+  -webkit-mask: var(--ed-i-arrow) center / contain no-repeat;
+  mask: var(--ed-i-arrow) center / contain no-repeat;
+  transform: translateX(-0.4rem);
+  opacity: 0;
+  transition: transform 0.4s var(--ed-ease), opacity 0.3s;
+}
+.ed-index__title { font: italic 500 clamp(1.35rem, 3vw, 1.9rem)/1.1 var(--ed-font-swash); transition: transform 0.45s var(--ed-ease); }
+.ed-index__tag { font: 700 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ed-ink-2); }
+.ed-index__thumb {
+  display: block;
+  width: 0;
+  height: 3.4rem;
+  overflow: hidden;
+  opacity: 0;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.5px), var(--ed-ink-2) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), var(--ed-ink-2) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    radial-gradient(circle, var(--ed-tint) 1px, transparent 1.3px) 0 0 / 5px 5px,
+    var(--ed-paper);
+  box-shadow: inset 0 0 0 var(--ed-hair) var(--ed-ink);
+  transition: width 0.5s var(--ed-ease), opacity 0.3s;
+}
+/* A placeholder until you give it a picture: put an <img> inside and it covers the crosses. */
+.ed-index__thumb img { display: block; width: 6.5rem; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.35); }
+.ed-index a:hover .ed-index__thumb,
+.ed-index a:focus-visible .ed-index__thumb { width: 6.5rem; opacity: 1; }
+.ed-index a:hover .ed-index__title,
+.ed-index a:focus-visible .ed-index__title { transform: translateX(0.4rem); }
+.ed-index a:hover::after,
+.ed-index a:focus-visible::after { transform: none; opacity: 1; }
+@media (max-width: 34rem) { .ed-index a { grid-template-columns: 2rem minmax(0, 1fr) auto auto; } .ed-index__thumb { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ed-index li, .ed-index__thumb, .ed-index__title, .ed-index a::after { transition: none; } }
+/* @end */
+
+/* @variant showcase/flip */
+/* Flip card. The card turns over on hover, focus or tap to show its back.
+   Both faces stay in the page, so a screen reader reads both. */
+.ed-flip { width: 17rem; max-width: 100%; aspect-ratio: 3 / 4; color: var(--ed-ink); perspective: 1200px; }
+.ed-flip:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 6px; }
+.ed-flip__inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.85s var(--ed-ease); }
+.ed-flip:hover .ed-flip__inner,
+.ed-flip:focus-within .ed-flip__inner,
+.ed-flip:focus .ed-flip__inner { transform: rotateY(180deg); }
+.ed-flip__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1.5px solid var(--ed-ink);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.ed-flip__front { background: radial-gradient(circle, var(--ed-tint) 1.2px, transparent 1.5px) 0 0 / 7px 7px, var(--ed-paper); }
+.ed-flip__back { color: var(--ed-paper); background: var(--ed-ink); transform: rotateY(180deg); }
+.ed-flip__no { margin: 0; font: 600 0.75rem/1 var(--ed-font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.ed-flip__title { margin: 0; font: italic 500 2.3rem/1 var(--ed-font-swash); text-wrap: balance; }
+.ed-flip__hint { margin: 0; font: 600 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ed-ink-2); }
+.ed-flip__back p { margin: 0; font: 400 1rem/1.5 var(--ed-font-text); }
+.ed-flip__back .ed-flip__no { font: 600 0.75rem/1 var(--ed-font-mono); opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) {
+  .ed-flip__inner { transform: none !important; transition: none; }
+  .ed-flip__face { position: relative; backface-visibility: visible; transform: none; }
+  .ed-flip__inner { display: grid; gap: 0.75rem; height: auto; }
+  .ed-flip { aspect-ratio: auto; }
+}
+/* @end */
+
+/* @variant showcase/carousel */
+/* Carousel from scroll-snap. Swipe, scroll, or focus the strip and use the
+   arrow keys. Where supported, cards ease in and out as they cross the edge. */
+.ed-carousel { color: var(--ed-ink); }
+.ed-carousel__track {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.6rem 0.2rem 1.3rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ed-ink) transparent;
+}
+.ed-carousel__track:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+.ed-carousel__track > li { flex: 0 0 min(76%, 16.5rem); scroll-snap-align: start; }
+.ed-slide {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1rem;
+  height: 100%;
+  min-height: 17rem;
+  padding: 1.2rem;
+  background: radial-gradient(circle at 100% 0, var(--ed-tint) 1.2px, transparent 1.5px) 0 0 / 7px 7px, var(--ed-paper);
+  border: 1.5px solid var(--ed-ink);
+  transition: transform 0.4s var(--ed-ease), box-shadow 0.4s var(--ed-ease);
+}
+.ed-slide:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--ed-accent); }
+.ed-slide__no { margin: 0; font: italic 500 3rem/0.9 var(--ed-font-swash); }
+.ed-slide__title { margin: 0; align-self: end; font: 800 1.2rem/1.12 var(--ed-font-display); font-stretch: 106%; text-wrap: balance; }
+.ed-slide__meta { margin: 0; font: 500 0.6875rem/1.3 var(--ed-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ed-ink-2); }
+@supports (animation-timeline: view(inline)) {
+  .ed-carousel__track > li > .ed-slide { animation: ed-slide-edge linear both; animation-timeline: view(inline); }
+}
+@keyframes ed-slide-edge {
+  0% { opacity: 0.35; scale: 0.94; }
+  30%, 70% { opacity: 1; scale: 1; }
+  100% { opacity: 0.35; scale: 0.94; }
+}
+@media (prefers-reduced-motion: reduce) { .ed-carousel__track { scroll-behavior: auto; } .ed-slide { transition: none; animation: none !important; } }
+/* @end */
+
+/* @variant showcase/filter */
+/* Filter grid with no script. A segmented control of radios decides which
+   cards show; ones that appear pop in. Add one rule per topic. */
+.ed-filter { display: grid; gap: 1.5rem; max-width: 46rem; color: var(--ed-ink); }
+.ed-filter__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.ed-filter__item { display: grid; align-content: space-between; gap: 1.6rem; min-height: 9rem; padding: 1rem; border: 1.5px solid var(--ed-ink); animation: ed-filter-in 0.55s var(--ed-ease) both; }
+.ed-filter__item h3 { margin: 0; font: 800 1.05rem/1.15 var(--ed-font-display); font-stretch: 106%; text-wrap: balance; }
+.ed-filter__item p { margin: 0; font: 500 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ed-ink-2); }
+.ed-filter:has(input[value="film"]:checked) .ed-filter__item:not([data-topic="film"]),
+.ed-filter:has(input[value="music"]:checked) .ed-filter__item:not([data-topic="music"]),
+.ed-filter:has(input[value="print"]:checked) .ed-filter__item:not([data-topic="print"]),
+.ed-filter:has(input[value="essay"]:checked) .ed-filter__item:not([data-topic="essay"]) { display: none; }
+@keyframes ed-filter-in { from { opacity: 0; transform: translateY(0.8rem) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .ed-filter__item { animation: none; } }
+/* @end */
+
+/* @variant showcase/chart */
+/* Bar chart from a list. Heights come from --v (0 to 100) and the bars grow
+   from the baseline. The values are real text, so no chart library. */
+.ed-chart { max-width: 34rem; margin: 0; color: var(--ed-ink); }
+.ed-chart figcaption { margin-bottom: 1.4rem; font: italic 500 1.35rem/1.15 var(--ed-font-swash); }
+.ed-chart figcaption small { display: block; margin-top: 0.4rem; font: 500 0.6875rem/1.3 var(--ed-font-mono); font-style: normal; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ed-ink-2); }
+.ed-chart__bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.7rem;
+  height: 13rem;
+  margin: 0 0 2rem;
+  padding: 1.4rem 0 0;
+  list-style: none;
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--ed-tint) calc(25% - 1px) 25%);
+  background-origin: content-box;
+  background-clip: content-box;
+  border-bottom: var(--ed-hair) solid var(--ed-ink);
+}
+.ed-chart__bars li { position: relative; display: grid; align-items: end; min-width: 0; }
+.ed-chart__bar {
+  position: relative;
+  align-self: end;
+  height: calc(var(--v) * 1%);
+  background: repeating-linear-gradient(135deg, var(--ed-ink) 0 2px, transparent 2px 6px);
+  border-top: 3px solid var(--ed-ink);
+  transform-origin: bottom;
+  animation: ed-bar-up 1s var(--ed-ease) both;
+  animation-delay: calc(var(--i, 0) * 0.08s);
+  transition: background-color 0.3s;
+}
+.ed-chart__bars li[data-hi] .ed-chart__bar { background: var(--ed-ink); }
+.ed-chart__bars li:hover .ed-chart__bar { background-color: var(--ed-accent-tint); }
+.ed-chart__bar b {
+  position: absolute;
+  inset: auto 0 calc(100% + 0.4rem);
+  font: 700 0.75rem/1 var(--ed-font-mono);
+  text-align: center;
+  animation: ed-fade-in 0.5s ease 0.7s both;
+  animation-delay: calc(var(--i, 0) * 0.08s + 0.7s);
+}
+.ed-chart__bars i { position: absolute; inset: 100% 0 auto; padding-top: 0.6rem; font: 600 0.6875rem/1 var(--ed-font-mono); font-style: normal; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; color: var(--ed-ink-2); }
+@keyframes ed-bar-up { from { transform: scaleY(0); } }
+@keyframes ed-fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ed-chart__bar, .ed-chart__bar b { animation: none; } }
+/* @end */
+
+/* @variant showcase/table */
+/* Ledger table. Hairline rows, mono numerals, and a highlight that wipes
+   across the row you are on. Wrap it in a focusable region so wide tables
+   scroll by keyboard. */
+.ed-table-wrap { max-width: 100%; overflow-x: auto; color: var(--ed-ink); }
+.ed-table-wrap:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+.ed-table { width: 100%; min-width: 30rem; border-collapse: collapse; font: 400 1rem/1.35 var(--ed-font-text); }
+.ed-table caption { padding-bottom: 0.9rem; text-align: left; font: italic 500 1.4rem/1.1 var(--ed-font-swash); }
+.ed-table thead th {
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  font: 800 0.6875rem/1 var(--ed-font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-top: var(--ed-thick) solid var(--ed-ink);
+  border-bottom: var(--ed-hair) solid var(--ed-ink);
+}
+.ed-table th[scope="row"] { font-weight: 600; text-align: left; }
+.ed-table th, .ed-table td { padding: 0.9rem; }
+.ed-table tbody th, .ed-table tbody td { border-bottom: var(--ed-hair) solid var(--ed-tint); }
+.ed-table [data-num] { text-align: right; font: 500 0.875rem/1 var(--ed-font-mono); font-variant-numeric: tabular-nums; }
+.ed-table thead [data-num] { text-align: right; }
+.ed-table tbody tr { background: linear-gradient(var(--ed-accent-tint), var(--ed-accent-tint)) 0 0 / 0 100% no-repeat; transition: background-size 0.5s var(--ed-ease); }
+.ed-table tbody tr:hover { background-size: 100% 100%; }
+.ed-table [data-dir]::before { content: ""; display: inline-block; margin-right: 0.5em; border: 0.28em solid transparent; }
+.ed-table [data-dir="up"]::before { border-width: 0 0.3em 0.5em; border-bottom-color: var(--ed-ink); }
+.ed-table [data-dir="down"]::before { border-width: 0.5em 0.3em 0; border-top-color: var(--ed-hot); }
+.ed-table tfoot td, .ed-table tfoot th { font-weight: 700; border-top: var(--ed-hair) solid var(--ed-ink); }
+@media (prefers-reduced-motion: reduce) { .ed-table tbody tr { transition: none; } }
+/* @end */
+
+/* @variant showcase/timeline */
+/* Vertical timeline. The spine draws down, then each entry rises in. Where
+   scroll-driven animation is supported the entries arrive as you scroll. */
+.ed-timeline { position: relative; max-width: 36rem; margin: 0; padding: 0 0 0 2.2rem; list-style: none; color: var(--ed-ink); }
+.ed-timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.42rem;
+  width: 2px;
+  background: var(--ed-ink);
+  transform-origin: top;
+  animation: ed-tl-draw 1.5s var(--ed-ease) both;
+}
+.ed-timeline li { position: relative; padding-bottom: 1.9rem; animation: ed-tl-in 0.7s var(--ed-ease) both; }
+.ed-timeline li:last-child { padding-bottom: 0; }
+.ed-timeline li:nth-child(1) { animation-delay: 0.15s; }
+.ed-timeline li:nth-child(2) { animation-delay: 0.35s; }
+.ed-timeline li:nth-child(3) { animation-delay: 0.55s; }
+.ed-timeline li:nth-child(4) { animation-delay: 0.75s; }
+.ed-timeline li:nth-child(5) { animation-delay: 0.95s; }
+.ed-timeline li::before {
+  content: "";
+  position: absolute;
+  top: 0.28rem;
+  left: -2.2rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  background: var(--ed-paper);
+  border: 2px solid var(--ed-ink);
+  border-radius: 50%;
+}
+.ed-timeline li[data-state="now"]::before { background: var(--ed-accent); animation: ed-tl-ring 2s ease-out infinite; }
+.ed-timeline time { display: block; margin-bottom: 0.35rem; font: 600 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ed-ink-2); }
+.ed-timeline h3 { margin: 0 0 0.3rem; font: italic 500 1.5rem/1.1 var(--ed-font-swash); }
+.ed-timeline p { margin: 0; font: 400 1rem/1.5 var(--ed-font-text); color: var(--ed-ink-2); }
+@keyframes ed-tl-draw { from { transform: scaleY(0); } }
+@keyframes ed-tl-in { from { opacity: 0; transform: translateY(1rem); } }
+@keyframes ed-tl-ring { 0% { box-shadow: 0 0 0 0 var(--ed-accent-tint); } 70%, 100% { box-shadow: 0 0 0 0.6rem transparent; } }
+@supports (animation-timeline: view()) {
+  .ed-timeline li { animation: ed-tl-in linear both; animation-timeline: view(); animation-range: entry 5% entry 55%; animation-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-timeline::before, .ed-timeline li, .ed-timeline li[data-state="now"]::before { animation: none; }
+}
+/* @end */
+
+/* @variant showcase/develop */
+/* Darkroom hover. A bench seen from above, lit by one safelight. The sheet
+   lies blank in the tray, then the picture comes up through the bath as you
+   point at it, and a caption slides up. A link, so it is keyboard reachable. */
+.ed-develop {
+  --ed-light: color-mix(in srgb, var(--ed-accent) 70%, #000);
+  position: relative;
+  display: block;
+  width: 22rem;
+  max-width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  text-decoration: none;
+  background:
+    radial-gradient(ellipse 85% 60% at 88% 0%, var(--ed-light), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 2.2rem),
+    #060606;
+  animation: ed-develop-in 1.1s var(--ed-ease) both;
+}
+.ed-develop:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 4px; }
+/* the tray */
+.ed-develop::before {
+  content: "";
+  position: absolute;
+  inset: 10% 9% 12%;
+  z-index: -1;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.015) 55%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 0.45rem rgba(255, 255, 255, 0.035), inset 0 0 2.2rem rgba(0, 0, 0, 0.7);
+}
+/* the bath ripples when the sheet is touched */
+.ed-develop::after {
+  content: "";
+  position: absolute;
+  inset: 10% 9% 12%;
+  z-index: -1;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+.ed-develop:hover::after, .ed-develop:focus-visible::after { animation: ed-develop-ripple 2.4s ease-out 0.2s; }
+.ed-develop__print {
+  position: absolute;
+  inset: 19% 17% 23%;
+  display: block;
+  width: calc(100% - 34%);
+  height: calc(100% - 42%);
+  object-fit: cover;
+  background: #d8d8d8;
+  border: 0.45rem solid #d8d8d8;
+  box-shadow: 0 0.7rem 1.4rem rgba(0, 0, 0, 0.65);
+  rotate: -3deg;
+  filter: grayscale(1) brightness(3.4) contrast(0.06) blur(1.5px);
+  transition: filter 2.6s var(--ed-ease), rotate 1.6s var(--ed-ease);
+}
+.ed-develop__cap { position: absolute; inset: auto 0 0; display: grid; gap: 0.35rem; padding: 2.4rem 1.1rem 1.1rem; background: linear-gradient(transparent, rgba(0, 0, 0, 0.88)); translate: 0 100%; transition: translate 0.7s var(--ed-ease); }
+.ed-develop__cap b { font: 800 0.6875rem/1 var(--ed-font-display); letter-spacing: 0.14em; text-transform: uppercase; }
+.ed-develop__cap span { font: italic 500 1.35rem/1.1 var(--ed-font-swash); }
+.ed-develop:hover .ed-develop__print, .ed-develop:focus-visible .ed-develop__print { filter: none; rotate: -1deg; }
+.ed-develop:hover .ed-develop__cap, .ed-develop:focus-visible .ed-develop__cap { translate: 0 0; }
+@keyframes ed-develop-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes ed-develop-ripple { from { opacity: 0.8; scale: 0.9; } to { opacity: 0; scale: 1.12; } }
+@media (hover: none) { .ed-develop__print { filter: none; rotate: -1deg; } .ed-develop__cap { translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .ed-develop, .ed-develop__print, .ed-develop__cap { animation: none; transition: none; } .ed-develop::after { display: none; } }
+/* @end */
+
+/* @variant showcase/paywall */
+/* Metered paywall. The article fades into the page and a card with an offset
+   shadow rises over the break. */
+.ed-wall { max-width: 36rem; color: var(--ed-ink); }
+.ed-wall__text { max-height: 12.5rem; overflow: hidden; font: 400 1.0625rem/1.6 var(--ed-font-text); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.ed-wall__text p { margin: 0 0 1em; }
+.ed-wall__gate {
+  position: relative;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+  margin-top: -2.6rem;
+  padding: 1.6rem 1.4rem;
+  text-align: center;
+  background: var(--ed-paper);
+  border: 1.5px solid var(--ed-ink);
+  box-shadow: 6px 6px 0 var(--ed-accent);
+  animation: ed-gate-in 0.9s var(--ed-ease) 0.25s both;
+}
+.ed-wall__gate h3 { margin: 0; font: italic 500 1.9rem/1.05 var(--ed-font-swash); text-wrap: balance; }
+.ed-wall__gate p { margin: 0; font: 400 1rem/1.5 var(--ed-font-text); color: var(--ed-ink-2); }
+@keyframes ed-gate-in { from { opacity: 0; transform: translateY(1.6rem); } }
+@media (prefers-reduced-motion: reduce) { .ed-wall__gate { animation: none; } }
+/* @end */

@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Backgrounds. Put .ed-bg and data-bg="…" on any container. All of them are
+   CSS only: gradients, masks, one inline SVG noise. Children sit above.
+   Halftone fades use the contrast-threshold trick: a dot gradient averaged
+   with a tone gradient, then pushed to pure black or white. Where the tone is
+   dark the dots merge, where it is light they vanish.
+   ========================================================================== */
+
+/* @variant bg/base */
+.ed-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--ed-paper);
+  color: var(--ed-ink);
+}
+.ed-bg::before,
+.ed-bg::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+/* @end */
+
+/* @variant bg/newsprint */
+/* Warm stock with fibre grain and slightly aged edges. */
+.ed-bg[data-bg="newsprint"]::before {
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--ed-grain-opacity);
+  mix-blend-mode: var(--ed-grain-blend);
+}
+.ed-bg[data-bg="newsprint"]::after {
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--ed-ink) 13%, transparent) 130%);
+}
+/* @end */
+
+/* @variant bg/dots */
+/* Even halftone screen. Size follows --ed-dot. */
+.ed-bg[data-bg="dots"] {
+  background-image: radial-gradient(circle at center, color-mix(in srgb, var(--ed-ink) 38%, transparent) 0 1.35px, transparent 1.8px);
+  background-size: var(--ed-dot) var(--ed-dot);
+}
+/* @end */
+
+/* @variant bg/fade */
+/* Halftone gradient. Dots grow toward the dark end. --ed-angle sets direction. */
+.ed-bg[data-bg="fade"]::before {
+  inset: 0;
+  background:
+    radial-gradient(circle at center, rgb(0 0 0 / 0.5) 0, rgb(255 255 255 / 0.5) 100%) 0 0 / var(--ed-dot) var(--ed-dot),
+    linear-gradient(var(--ed-angle, 180deg), #fff 8%, #242424 100%);
+  filter: contrast(26) invert(var(--ed-ht-invert, 0));
+  mix-blend-mode: var(--ed-ht-blend, multiply);
+}
+/* @end */
+
+/* @variant bg/spot */
+/* Duotone plate: accent colour with a black halftone vignette. */
+.ed-bg[data-bg="spot"] { background-color: var(--ed-accent); color: var(--ed-on-accent); }
+.ed-bg[data-bg="spot"]::before {
+  inset: 0;
+  background:
+    radial-gradient(circle at center, rgb(0 0 0 / 0.5) 0, rgb(255 255 255 / 0.5) 100%) 0 0 / var(--ed-dot) var(--ed-dot),
+    radial-gradient(circle at 55% 45%, #fff 0, #fff 12%, #181818 78%);
+  filter: contrast(26);
+  mix-blend-mode: multiply;
+}
+/* @end */
+
+/* @variant bg/grid */
+/* Layout guides: 12 columns over a 24px baseline. */
+.ed-bg[data-bg="grid"] {
+  background-image:
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.5rem - 1px), var(--ed-tint) calc(1.5rem - 1px) 1.5rem),
+    linear-gradient(90deg, var(--ed-accent-tint) 0 calc(100% - 1rem), transparent calc(100% - 1rem));
+  background-size: 100% 100%, calc((100% + 1rem) / 12) 100%;
+  background-repeat: no-repeat, repeat-x;
+}
+/* @end */
+
+/* @variant bg/ledger */
+/* Ruled ledger paper with a hot margin line. */
+.ed-bg[data-bg="ledger"] {
+  background-image:
+    linear-gradient(90deg, transparent 4.5rem, var(--ed-hot) 4.5rem calc(4.5rem + 1.5px), transparent calc(4.5rem + 1.5px)),
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 1px), color-mix(in srgb, var(--ed-accent) 55%, transparent) calc(1.75rem - 1px) 1.75rem);
+}
+/* @end */
+
+/* @variant bg/hatch */
+/* Engraving hatch that thins out like shading on a woodcut. */
+.ed-bg[data-bg="hatch"]::before {
+  inset: 0;
+  background: repeating-linear-gradient(45deg, var(--ed-ink) 0 1px, transparent 1px 6px);
+  -webkit-mask: linear-gradient(to top, #000 0%, transparent 88%);
+  mask: linear-gradient(to top, #000 0%, transparent 88%);
+}
+.ed-bg[data-bg="hatch"]::after {
+  inset: 0;
+  background: repeating-linear-gradient(-45deg, var(--ed-ink) 0 1px, transparent 1px 6px);
+  -webkit-mask: radial-gradient(ellipse at 100% 100%, #000 0%, transparent 60%);
+  mask: radial-gradient(ellipse at 100% 100%, #000 0%, transparent 60%);
+}
+/* @end */
+
+/* @variant bg/registration */
+/* Press sheet: crop marks and registration targets. */
+.ed-bg[data-bg="registration"] {
+  background-image:
+    linear-gradient(var(--ed-ink) 0 0), linear-gradient(var(--ed-ink) 0 0),
+    linear-gradient(var(--ed-ink) 0 0), linear-gradient(var(--ed-ink) 0 0),
+    linear-gradient(var(--ed-ink) 0 0), linear-gradient(var(--ed-ink) 0 0),
+    linear-gradient(var(--ed-ink) 0 0), linear-gradient(var(--ed-ink) 0 0);
+  background-size: 18px 1px, 1px 18px, 18px 1px, 1px 18px, 18px 1px, 1px 18px, 18px 1px, 1px 18px;
+  background-position:
+    0 22px, 22px 0,
+    100% 22px, calc(100% - 22px) 0,
+    0 calc(100% - 22px), 22px 100%,
+    100% calc(100% - 22px), calc(100% - 22px) 100%;
+  background-repeat: no-repeat;
+}
+.ed-bg[data-bg="registration"]::before,
+.ed-bg[data-bg="registration"]::after {
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(var(--ed-ink) 0 0) 50% 50% / 100% 1px no-repeat,
+    linear-gradient(var(--ed-ink) 0 0) 50% 50% / 1px 100% no-repeat,
+    radial-gradient(circle, transparent 0 6px, var(--ed-ink) 6px 7px, transparent 7px);
+}
+.ed-bg[data-bg="registration"]::before { top: 8px; }
+.ed-bg[data-bg="registration"]::after { bottom: 8px; }
+/* @end */
+
+/* @variant bg/cinema */
+/* Letterboxed frame with a soft vignette and film grain. Pair with data-ed-theme="graphite". */
+.ed-bg[data-bg="cinema"] {
+  background-color: #0c0c0c;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 78% 68% at 50% 46%, #2e2e2e 0%, #151515 55%, #080808 100%);
+  background-blend-mode: overlay, normal;
+}
+.ed-bg[data-bg="cinema"]::before,
+.ed-bg[data-bg="cinema"]::after { left: 0; right: 0; height: 11%; background: #000; }
+.ed-bg[data-bg="cinema"]::before { top: 0; }
+.ed-bg[data-bg="cinema"]::after { bottom: 0; }
+/* @end */
+
+/* @variant bg/cmyk */
+/* Four-colour screens printed slightly out of register. */
+.ed-bg[data-bg="cmyk"]::before {
+  inset: 0;
+  background-image:
+    radial-gradient(circle at center, #00aeef 0 2px, transparent 2.5px),
+    radial-gradient(circle at center, #ec008c 0 2px, transparent 2.5px),
+    radial-gradient(circle at center, #ffe600 0 2px, transparent 2.5px);
+  background-size: 10px 10px;
+  background-position: 0 0, 3px 4px, 6px 1px;
+  background-blend-mode: multiply;
+  opacity: 0.75;
+  -webkit-mask: linear-gradient(115deg, #000 0%, transparent 70%);
+  mask: linear-gradient(115deg, #000 0%, transparent 70%);
+}
+/* @end */
+
+/* @variant bg/columns */
+/* Three newspaper columns under a heavy head rule. */
+.ed-bg[data-bg="columns"] {
+  background-image:
+    linear-gradient(var(--ed-ink) 0 0),
+    linear-gradient(var(--ed-ink) 0 0),
+    linear-gradient(var(--ed-ink) 0 0);
+  background-size: 100% var(--ed-thick), var(--ed-hair) 100%, var(--ed-hair) 100%;
+  background-position: 0 0, 33.333% 0, 66.666% 0;
+  background-repeat: no-repeat;
+}
+/* @end */
+
+/* @variant bg/halftone */
+/* Any <img> becomes a duotone halftone with CSS alone: the dots are made from its
+   brightness. Tune with --ed-dot (cell size), --ed-ht-bright and --ed-ht-contrast.
+   Tone the plate with data-tone="paper" or "hot" on .ed-duo. */
+.ed-duo { position: relative; isolation: isolate; overflow: hidden; background: var(--ed-accent); }
+.ed-duo[data-tone="paper"] { background: var(--ed-paper-2); }
+.ed-duo[data-tone="hot"] { background: var(--ed-hot); }
+.ed-halftone { position: relative; margin: 0; background: #fff; filter: contrast(var(--ed-ht-contrast, 26)); mix-blend-mode: multiply; }
+.ed-halftone img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--ed-ratio, 4 / 3);
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.15) brightness(var(--ed-ht-bright, 1));
+}
+.ed-halftone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgb(0 0 0 / 0.5) 0, rgb(255 255 255 / 0.5) 100%) 0 0 / var(--ed-dot) var(--ed-dot);
+}
+/* @end */

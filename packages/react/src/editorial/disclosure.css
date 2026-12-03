@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Disclosure: things that open, close and switch. Native elements
+   (<details>, radios, links) plus CSS. No JavaScript.
+   Every piece respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* @variant ui/base */
+/* Shared helper: hides text visually but keeps it for screen readers. */
+.ed-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* @end */
+
+/* @variant disclosure/accordion */
+/* Numbered accordion on <details>. Give every <details> the same name
+   attribute and only one stays open at a time. */
+.ed-accordion {
+  max-width: 42rem;
+  margin: 0;
+  padding: 0;
+  color: var(--ed-ink);
+  border-top: var(--ed-thick) solid var(--ed-ink);
+  counter-reset: ed-acc;
+}
+.ed-accordion details {
+  border-bottom: var(--ed-hair) solid var(--ed-ink);
+  counter-increment: ed-acc;
+  interpolate-size: allow-keywords;
+}
+.ed-accordion summary {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.15rem 0;
+  font: italic 500 1.5rem/1.15 var(--ed-font-swash);
+  list-style: none;
+  cursor: pointer;
+  transition: padding-left 0.35s var(--ed-ease);
+}
+.ed-accordion summary::-webkit-details-marker { display: none; }
+.ed-accordion summary::before {
+  content: counter(ed-acc, decimal-leading-zero);
+  flex: none;
+  font: normal 600 0.75rem/1 var(--ed-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ed-ink-2);
+}
+.ed-accordion summary::after {
+  content: "";
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-left: auto;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  transition: background-size 0.35s var(--ed-ease), transform 0.4s var(--ed-ease);
+}
+.ed-accordion summary:hover { padding-left: 0.5rem; }
+.ed-accordion summary:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+.ed-accordion details[open] > summary::after { background-size: 100% 2px, 2px 0; transform: rotate(180deg); }
+.ed-accordion__body {
+  max-width: 36rem;
+  padding: 0 2.6rem 1.4rem;
+  font: 400 1.0625rem/1.6 var(--ed-font-text);
+  color: var(--ed-ink-2);
+}
+.ed-accordion__body > :first-child { margin-top: 0; }
+.ed-accordion__body > :last-child { margin-bottom: 0; }
+.ed-accordion details[open] .ed-accordion__body { animation: ed-acc-in 0.5s var(--ed-ease) both; }
+@keyframes ed-acc-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+@supports selector(::details-content) {
+  .ed-accordion details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.4s var(--ed-ease), content-visibility 0.4s allow-discrete;
+  }
+  .ed-accordion details[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-accordion summary,
+  .ed-accordion summary::after,
+  .ed-accordion details::details-content { transition: none; }
+  .ed-accordion details[open] .ed-accordion__body { animation: none; }
+}
+/* @end */
+
+/* @variant disclosure/tabs */
+/* Tabs from radios. The underline slides to the chosen tab and its panel
+   fades in. Set --ed-tabs to the number of tabs (up to six). */
+.ed-tabs { --ed-tabs: 3; --ed-tab: 0; max-width: 40rem; color: var(--ed-ink); }
+.ed-tabs__list { position: relative; display: grid; grid-template-columns: repeat(var(--ed-tabs), 1fr); border-bottom: var(--ed-hair) solid var(--ed-ink); }
+.ed-tabs__list::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: calc(100% / var(--ed-tabs));
+  height: 4px;
+  background: var(--ed-accent);
+  transform: translateX(calc(var(--ed-tab) * 100%));
+  transition: transform 0.45s var(--ed-ease);
+  pointer-events: none;
+}
+.ed-tabs .ed-choice { display: block; }
+.ed-tabs .ed-radio[data-variant="slide"] { width: 100%; height: 100%; border: 0; border-radius: 0; opacity: 0; }
+.ed-tabs .ed-radio[data-variant="slide"] + span {
+  display: block;
+  padding: 0.95em 0.4em 0.9em;
+  text-align: center;
+  font: 800 0.8125rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink-2);
+  transition: color 0.25s;
+}
+.ed-tabs .ed-choice:hover > .ed-radio[data-variant="slide"] + span,
+.ed-tabs .ed-radio[data-variant="slide"]:checked + span { color: var(--ed-ink); }
+.ed-tabs__panel { display: none; padding-top: 1.5rem; font: 400 1.0625rem/1.6 var(--ed-font-text); }
+.ed-tabs__panel > :first-child { margin-top: 0; }
+.ed-tabs__panel > :last-child { margin-bottom: 0; }
+
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(1) input:checked) { --ed-tab: 0; }
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(2) input:checked) { --ed-tab: 1; }
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(3) input:checked) { --ed-tab: 2; }
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(4) input:checked) { --ed-tab: 3; }
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(5) input:checked) { --ed-tab: 4; }
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(6) input:checked) { --ed-tab: 5; }
+
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(1) input:checked) > .ed-tabs__panel:nth-child(2),
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(2) input:checked) > .ed-tabs__panel:nth-child(3),
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(3) input:checked) > .ed-tabs__panel:nth-child(4),
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(4) input:checked) > .ed-tabs__panel:nth-child(5),
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(5) input:checked) > .ed-tabs__panel:nth-child(6),
+.ed-tabs:has(.ed-tabs__list .ed-choice:nth-child(6) input:checked) > .ed-tabs__panel:nth-child(7) {
+  display: block;
+  animation: ed-tab-in 0.5s var(--ed-ease) both;
+}
+@keyframes ed-tab-in { from { opacity: 0; transform: translateY(0.6rem); } }
+/* Without :has() every panel stays visible rather than hiding the content. */
+@supports not selector(:has(*)) { .ed-tabs__panel { display: block; } }
+@media (prefers-reduced-motion: reduce) {
+  .ed-tabs__list::after { transition: none; }
+  .ed-tabs__panel { animation: none !important; }
+}
+/* @end */
+
+/* @variant disclosure/tooltip */
+/* Tooltip from a data-tip attribute. Wrap the trigger in .ed-tip. Shows on hover
+   and keyboard focus. Keep it to short hints: it is not read as a description. */
+.ed-tip { position: relative; display: inline-flex; }
+.ed-tip::before,
+.ed-tip::after {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0.35rem;
+  transition: opacity 0.2s, translate 0.3s var(--ed-ease);
+}
+.ed-tip::after {
+  content: attr(data-tip);
+  bottom: calc(100% + 0.7rem);
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.6em 0.8em 0.55em;
+  font: 500 0.6875rem/1.35 var(--ed-font-mono);
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--ed-paper);
+  background: var(--ed-ink);
+  border-radius: var(--ed-radius);
+}
+.ed-tip::before {
+  content: "";
+  bottom: calc(100% + 0.3rem);
+  border: 0.4rem solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--ed-ink);
+}
+.ed-tip:hover::before, .ed-tip:hover::after,
+.ed-tip:focus-within::before, .ed-tip:focus-within::after { opacity: 1; translate: -50% 0; transition-delay: 0.1s; }
+.ed-tip[data-side="bottom"]::after { bottom: auto; top: calc(100% + 0.7rem); }
+.ed-tip[data-side="bottom"]::before { bottom: auto; top: calc(100% + 0.3rem); border-top: 0; border-bottom: 0.4rem solid var(--ed-ink); border-top-color: transparent; }
+/* Inline glossary term. Give it tabindex="0" so keyboards can reach it. */
+.ed-tip[data-inline] { display: inline; cursor: help; border-bottom: 1.5px dotted currentColor; }
+@media (prefers-reduced-motion: reduce) { .ed-tip::before, .ed-tip::after { transition: opacity 0.1s; translate: -50% 0; } }
+/* @end */
+
+/* @variant disclosure/dropdown */
+/* Dropdown menu on <details>. The panel wipes open and its links rise in turn.
+   Style the summary with any .ed-btn variant. */
+.ed-drop { position: relative; display: inline-block; color: var(--ed-ink); }
+.ed-drop > summary { list-style: none; }
+.ed-drop > summary::-webkit-details-marker { display: none; }
+.ed-drop__panel {
+  position: absolute;
+  top: calc(100% + 0.7rem);
+  left: 0;
+  z-index: 10;
+  min-width: 15rem;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: var(--ed-paper);
+  border: 1.5px solid var(--ed-ink);
+  box-shadow: 5px 5px 0 var(--ed-accent);
+  animation: ed-drop-in 0.4s var(--ed-ease) both;
+}
+.ed-drop__panel a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.8rem 1rem;
+  font: 700 0.8125rem/1 var(--ed-font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  background: linear-gradient(var(--ed-ink), var(--ed-ink)) 0 0 / 0 100% no-repeat;
+  transition: background-size 0.3s var(--ed-ease), color 0.3s;
+}
+.ed-drop__panel a:hover,
+.ed-drop__panel a:focus-visible { color: var(--ed-paper); background-size: 100% 100%; outline: none; }
+.ed-drop__panel small { font: 500 0.6875rem/1 var(--ed-font-mono); letter-spacing: 0.04em; opacity: 0.7; }
+.ed-drop__panel li { animation: ed-rise-in 0.45s var(--ed-ease) both; }
+.ed-drop__panel li:nth-child(1) { animation-delay: 0.05s; }
+.ed-drop__panel li:nth-child(2) { animation-delay: 0.1s; }
+.ed-drop__panel li:nth-child(3) { animation-delay: 0.15s; }
+.ed-drop__panel li:nth-child(4) { animation-delay: 0.2s; }
+.ed-drop__panel li:nth-child(5) { animation-delay: 0.25s; }
+.ed-drop__panel li:nth-child(6) { animation-delay: 0.3s; }
+@keyframes ed-drop-in { from { opacity: 0; clip-path: inset(0 -8px 100% -8px); } to { opacity: 1; clip-path: inset(0 -8px -8px -8px); } }
+@keyframes ed-rise-in { from { opacity: 0; transform: translateY(0.5rem); } }
+@media (prefers-reduced-motion: reduce) { .ed-drop__panel, .ed-drop__panel li { animation: none; } .ed-drop__panel a { transition: none; } }
+/* @end */
+
+/* @variant disclosure/redact */
+/* Redaction bar. Wipes away on hover, focus or tap. Add tabindex="0".
+   The text is always in the page, so do not use it to hide anything private. */
+.ed-redact { position: relative; display: inline-block; cursor: pointer; }
+.ed-redact::after {
+  content: "";
+  position: absolute;
+  inset: 0.08em -0.14em 0.02em;
+  background: var(--ed-ink);
+  transform-origin: right center;
+  transition: transform 0.6s var(--ed-ease);
+  pointer-events: none;
+}
+.ed-redact:hover::after,
+.ed-redact:focus::after { transform: scaleX(0); }
+.ed-redact:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ed-redact::after { transition: none; } }
+/* @end */
+
+/* @variant disclosure/more */
+/* "Continue reading" on <details>. The teaser fades out while closed and
+   the label and arrow swap when open. */
+.ed-more { max-width: 36rem; color: var(--ed-ink); font: 400 1.0625rem/1.6 var(--ed-font-text); }
+.ed-more p { margin: 0 0 1em; }
+.ed-more:has(details:not([open])) > p:first-child {
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.ed-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 0;
+  font: 800 0.75rem/1 var(--ed-font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  transition: background-size 0.3s var(--ed-ease);
+}
+.ed-more summary::-webkit-details-marker { display: none; }
+.ed-more summary::after {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: var(--ed-i-arrow) center / contain no-repeat;
+  mask: var(--ed-i-arrow) center / contain no-repeat;
+  transform: rotate(90deg);
+  transition: transform 0.45s var(--ed-ease);
+}
+.ed-more summary:hover { background-size: 100% 5px; }
+.ed-more summary:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 4px; }
+.ed-more details[open] > summary::after { transform: rotate(-90deg); }
+.ed-more details:not([open]) .ed-more__close,
+.ed-more details[open] .ed-more__open { display: none; }
+.ed-more details[open] > :not(summary) { animation: ed-more-in 0.55s var(--ed-ease) both; }
+.ed-more details > summary + p { margin-top: 1em; }
+@keyframes ed-more-in { from { opacity: 0; transform: translateY(0.5rem); } }
+@media (prefers-reduced-motion: reduce) { .ed-more summary::after { transition: none; } .ed-more details[open] > :not(summary) { animation: none; } }
+/* @end */
+
+/* @variant radios/segment */
+/* Segmented control. A solid block slides to the chosen segment.
+   Set --ed-seg to the number of segments (up to six). */
+.ed-segment {
+  --ed-seg: 3;
+  --ed-i: 0;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--ed-seg), 1fr);
+  color: var(--ed-ink);
+  border: 1.5px solid var(--ed-ink);
+  border-radius: var(--ed-radius);
+  isolation: isolate;
+}
+.ed-segment::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: calc(100% / var(--ed-seg));
+  background: var(--ed-ink);
+  border-radius: calc(var(--ed-radius) - 1px);
+  transform: translateX(calc(var(--ed-i) * 100%));
+  transition: transform 0.45s var(--ed-ease);
+}
+.ed-segment .ed-choice { display: block; }
+.ed-segment .ed-radio[data-variant="segment"] { width: 100%; height: 100%; border: 0; border-radius: 0; opacity: 0; }
+.ed-segment .ed-radio[data-variant="segment"] + span {
+  display: block;
+  padding: 0.9em 1.3em;
+  text-align: center;
+  font: 800 0.75rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ed-ink);
+  transition: color 0.3s;
+}
+.ed-segment .ed-radio[data-variant="segment"]:checked + span { color: var(--ed-paper); }
+.ed-segment:has(.ed-choice:nth-child(1) input:checked) { --ed-i: 0; }
+.ed-segment:has(.ed-choice:nth-child(2) input:checked) { --ed-i: 1; }
+.ed-segment:has(.ed-choice:nth-child(3) input:checked) { --ed-i: 2; }
+.ed-segment:has(.ed-choice:nth-child(4) input:checked) { --ed-i: 3; }
+.ed-segment:has(.ed-choice:nth-child(5) input:checked) { --ed-i: 4; }
+.ed-segment:has(.ed-choice:nth-child(6) input:checked) { --ed-i: 5; }
+@media (prefers-reduced-motion: reduce) { .ed-segment::before { transition: none; } }
+/* @end */

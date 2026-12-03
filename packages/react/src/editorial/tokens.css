@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Editio Editorial: tokens
+   Everything in this kit reads these custom properties and nothing else.
+   Change a token and every component follows. Themes are just token sets.
+
+   Palette tokens    --ed-p-*   the theme's real colours (edit these)
+   Role tokens       --ed-paper / --ed-ink / --ed-accent   what components use
+   Surfaces          data-ed-surface="paper|ink|accent" swaps the roles locally
+   ========================================================================== */
+
+/* @variant tokens */
+@property --ed-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ed-m { syntax: "<length-percentage>"; inherits: false; initial-value: 8px; }
+
+/* Theme 1: Mono. The default. White stock, black ink, one mid grey. */
+:root,
+[data-ed-theme="mono"] {
+  --ed-p-paper: #ffffff;
+  --ed-p-ink: #0a0a0a;
+  --ed-p-accent: #8e8e8e;
+  --ed-p-on-accent: #0a0a0a;
+  --ed-hot: #3d3d3d;
+
+  --ed-font-display: "Archivo Variable", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --ed-font-swash: "Bodoni Moda Variable", "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --ed-font-text: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+  --ed-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --ed-hair: 1px;        /* hairline rule weight */
+  --ed-thick: 3px;       /* heavy rule weight */
+  --ed-radius: 0px;      /* 0 is the point. Raise it if you must. */
+  --ed-dot: 7px;         /* halftone cell size */
+  --ed-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ed-grain-blend: multiply;
+  --ed-grain-opacity: 0.32;
+  --ed-ht-blend: multiply;   /* halftone on light stock: black dots multiplied in */
+  --ed-ht-invert: 0;
+}
+
+/* Theme 2: Graphite. Mono turned over: near-black stock, off-white ink. */
+[data-ed-theme="graphite"] {
+  color-scheme: dark;
+  --ed-p-paper: #0d0d0d;
+  --ed-p-ink: #ececec;
+  --ed-p-accent: #8a8a8a;
+  --ed-p-on-accent: #0d0d0d;
+  --ed-hot: #bcbcbc;
+  --ed-grain-blend: screen;
+  --ed-grain-opacity: 0.14;
+  --ed-ht-blend: screen;     /* halftone on dark stock: light dots screened in */
+  --ed-ht-invert: 1;
+}
+
+/* Theme 3: Bone. Warm grey stock, soft black. */
+[data-ed-theme="bone"] {
+  --ed-p-paper: #ebe8e2;
+  --ed-p-ink: #181715;
+  --ed-p-accent: #8d887e;
+  --ed-p-on-accent: #181715;
+  --ed-hot: #4a4640;
+  --ed-font-swash: "Newsreader Variable", "Newsreader", Georgia, serif;
+}
+
+/* Theme 4: Slate. Cool grey stock with one muted blue-grey. */
+[data-ed-theme="slate"] {
+  --ed-p-paper: #eef0f3;
+  --ed-p-ink: #0f1620;
+  --ed-p-accent: #4d5f7a;
+  --ed-p-on-accent: #ffffff;
+  --ed-hot: #2b3647;
+  --ed-font-swash: "Instrument Serif", "Bodoni Moda Variable", Georgia, serif;
+}
+
+/* Theme 5: Oxide. Warm paper with a single brick red. */
+[data-ed-theme="oxide"] {
+  --ed-p-paper: #f3efea;
+  --ed-p-ink: #1b1512;
+  --ed-p-accent: #8a3b2e;
+  --ed-p-on-accent: #fff7f0;
+  --ed-hot: #5c2a22;
+  --ed-font-swash: "Playfair Display Variable", "Playfair Display", Didot, Georgia, serif;
+}
+
+/* Role tokens: what components actually read. Recomputed wherever a theme or
+   surface is declared, so nested themes and surfaces just work. */
+:root,
+[data-ed-theme],
+[data-ed-surface] {
+  --ed-paper: var(--ed-p-paper);
+  --ed-ink: var(--ed-p-ink);
+  --ed-accent: var(--ed-p-accent);
+  --ed-on-accent: var(--ed-p-on-accent);
+  --ed-paper-2: color-mix(in srgb, var(--ed-paper) 88%, var(--ed-ink));
+  --ed-ink-2: color-mix(in srgb, var(--ed-ink) 62%, var(--ed-paper));
+  --ed-tint: color-mix(in srgb, var(--ed-ink) 15%, transparent);
+  --ed-accent-tint: color-mix(in srgb, var(--ed-accent) 26%, transparent);
+
+  /* icons are masks, so they take any colour */
+  --ed-i-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='square'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7'/%3E%3C/svg%3E");
+  --ed-i-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='square'%3E%3Cpath d='M4 12.5l5.2 5.2L20 6.5'/%3E%3C/svg%3E");
+  --ed-i-scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' preserveAspectRatio='none'%3E%3Cpath d='M16 2C8 1.4 1.6 6 2 12.6 2.5 19.6 10 22.6 18 21.5 26.6 20.4 30.6 15 28 8.6 25.4 3.4 18 1.4 9 3.2'/%3E%3C/svg%3E");
+}
+
+/* Surfaces: put data-ed-surface on any container. */
+[data-ed-surface] { background: var(--ed-paper); color: var(--ed-ink); }
+[data-ed-surface="paper"] {
+  --ed-paper: var(--ed-p-paper);
+  --ed-ink: var(--ed-p-ink);
+  --ed-accent: var(--ed-p-accent);
+  --ed-on-accent: var(--ed-p-on-accent);
+}
+[data-ed-surface="ink"] {
+  --ed-paper: var(--ed-p-ink);
+  --ed-ink: var(--ed-p-paper);
+  --ed-accent: var(--ed-p-accent);
+  --ed-on-accent: var(--ed-p-on-accent);
+  --ed-grain-blend: screen;
+  --ed-grain-opacity: 0.14;
+  --ed-ht-blend: screen;
+  --ed-ht-invert: 1;
+}
+[data-ed-surface="paper"] { --ed-ht-blend: multiply; --ed-ht-invert: 0; --ed-grain-blend: multiply; --ed-grain-opacity: 0.32; }
+[data-ed-surface="accent"] {
+  --ed-paper: var(--ed-p-accent);
+  --ed-ink: var(--ed-p-on-accent);
+  --ed-accent: var(--ed-p-paper);
+  --ed-on-accent: var(--ed-p-ink);
+}
+/* @end */

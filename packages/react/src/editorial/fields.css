@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Text fields, textareas, rules
+   ========================================================================== */
+
+/* @variant fields/base */
+.ed-label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font: 800 0.6875rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ed-ink-2);
+}
+.ed-input,
+.ed-textarea {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.7em 0.1em;
+  font: 500 1.125rem/1.35 var(--ed-font-text);
+  color: var(--ed-ink);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ed-radius);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+.ed-input::placeholder,
+.ed-textarea::placeholder { color: var(--ed-ink-2); font-style: italic; opacity: 0.75; }
+.ed-input:focus-visible,
+.ed-textarea:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 3px; }
+.ed-input:disabled,
+.ed-textarea:disabled { opacity: 0.4; cursor: not-allowed; }
+.ed-input:user-invalid,
+.ed-textarea:user-invalid { border-color: var(--ed-hot); }
+/* @end */
+
+/* @variant fields/underline */
+/* Print-form field. A heavy rule thickens under the caret. */
+.ed-input[data-variant="underline"] { border-bottom: 1.5px solid var(--ed-ink); border-radius: 0; }
+.ed-input[data-variant="underline"]:focus-visible { outline: 0; box-shadow: 0 2px 0 0 var(--ed-ink); }
+/* @end */
+
+/* @variant fields/notch */
+/* Label cut into the top border, like a fieldset legend. */
+.ed-notch { position: relative; display: block; }
+.ed-notch > span {
+  position: absolute;
+  top: -0.5em;
+  left: 0.9rem;
+  padding: 0 0.45em;
+  font: 800 0.625rem/1 var(--ed-font-display);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+  background: var(--ed-paper);
+}
+.ed-input[data-variant="notch"] { padding: 0.95em 1rem; border: 1.5px solid var(--ed-ink); }
+.ed-input[data-variant="notch"]:focus-visible { outline: 0; box-shadow: 4px 4px 0 var(--ed-accent); }
+/* @end */
+
+/* @variant fields/subscribe */
+/* Oversized newsletter line with the button locked to it. */
+.ed-subscribe { display: flex; align-items: stretch; width: 100%; border-bottom: var(--ed-thick) solid var(--ed-ink); }
+.ed-input[data-variant="subscribe"] { flex: 1; min-width: 0; padding: 0.45em 0.1em; font: italic 500 clamp(1.3rem, 2.6vw, 1.9rem)/1.1 var(--ed-font-swash); }
+.ed-input[data-variant="subscribe"]:focus-visible { outline: 0; background: var(--ed-accent-tint); }
+.ed-subscribe .ed-btn { border: 0; border-radius: 0; background: var(--ed-ink); color: var(--ed-paper); padding-inline: 1.6em; }
+.ed-subscribe .ed-btn:hover { background: var(--ed-accent); color: var(--ed-on-accent); }
+/* @end */
+
+/* @variant fields/giant */
+/* Masthead-scale search. Big enough to be the page. */
+.ed-input[data-variant="giant"] {
+  padding: 0.15em 0;
+  font: 800 clamp(2rem, 6vw, 3.6rem)/1.05 var(--ed-font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  border-bottom: var(--ed-thick) solid var(--ed-ink);
+  border-radius: 0;
+}
+.ed-input[data-variant="giant"]::placeholder { color: var(--ed-ink); opacity: 0.18; font-style: normal; }
+.ed-input[data-variant="giant"]:focus-visible { outline: 0; border-bottom-color: var(--ed-accent); }
+/* @end */
+
+/* @variant fields/typewriter */
+/* Monospace, dotted rule, block caret where the browser allows. */
+.ed-input[data-variant="typewriter"] {
+  font: 500 1rem/1.4 var(--ed-font-mono);
+  border-bottom: 2px dotted var(--ed-ink);
+  border-radius: 0;
+  caret-color: var(--ed-accent);
+  caret-shape: block;
+}
+.ed-input[data-variant="typewriter"]:focus-visible { outline: 0; border-bottom-style: solid; background: var(--ed-accent-tint); }
+/* @end */
+
+/* @variant textareas/ruled */
+/* Letters to the editor. Ruled lines scroll with the text; margin line in hot. */
+.ed-textarea[data-variant="ruled"] {
+  min-height: 11rem;
+  padding: 0 1rem 0 3.9rem;
+  line-height: 2rem;
+  border: 1px solid var(--ed-ink);
+  background:
+    linear-gradient(90deg, transparent 3.1rem, var(--ed-hot) 3.1rem calc(3.1rem + 1.5px), transparent calc(3.1rem + 1.5px)),
+    repeating-linear-gradient(transparent 0 calc(2rem - 1px), var(--ed-tint) calc(2rem - 1px) 2rem);
+  background-attachment: local;
+  resize: vertical;
+}
+/* @end */
+
+/* @variant textareas/double */
+/* Classic double-rule box. */
+.ed-textarea[data-variant="double"] {
+  min-height: 9rem;
+  padding: 0.9rem 1rem;
+  border: 6px double var(--ed-ink);
+  background: var(--ed-paper-2);
+  resize: vertical;
+}
+.ed-textarea[data-variant="double"]:focus-visible { outline-offset: 4px; }
+/* @end */
+
+/* ---------- rules ---------- */
+
+/* @variant rules/base */
+.ed-rule { display: block; margin: 0; border: 0; color: var(--ed-ink); }
+/* @end */
+
+/* @variant rules/double */
+/* Thick over thin. The newspaper column head. */
+.ed-rule[data-variant="double"] {
+  height: 7px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 100% var(--ed-thick) no-repeat,
+    linear-gradient(currentColor 0 0) 0 100% / 100% var(--ed-hair) no-repeat;
+}
+/* @end */
+
+/* @variant rules/masthead */
+/* Heavy bar, gap, hairline. Goes under a masthead. */
+.ed-rule[data-variant="masthead"] {
+  height: 13px;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 100% 8px no-repeat,
+    linear-gradient(currentColor 0 0) 0 100% / 100% var(--ed-hair) no-repeat;
+}
+/* @end */
+
+/* @variant rules/dotted */
+/* Dot leader. */
+.ed-rule[data-variant="dotted"] {
+  height: 4px;
+  background: radial-gradient(circle at center, currentColor 1.4px, transparent 1.8px) 0 50% / 8px 4px repeat-x;
+}
+/* @end */
+
+/* @variant rules/ornament */
+/* Hairline broken by a diamond. */
+.ed-rule[data-variant="ornament"] { position: relative; height: var(--ed-hair); background: currentColor; overflow: visible; }
+.ed-rule[data-variant="ornament"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--ed-paper);
+  border: var(--ed-hair) solid currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 0 0.6rem var(--ed-paper);
+}
+/* @end */
+
+/* @variant rules/label */
+/* Section rule with its name sitting on it. Set data-label. */
+.ed-rule[data-variant="label"] {
+  height: auto;
+  background: linear-gradient(currentColor 0 0) 0 50% / 100% var(--ed-hair) no-repeat;
+}
+.ed-rule[data-variant="label"]::before {
+  content: attr(data-label);
+  display: inline-block;
+  padding-right: 0.9rem;
+  font: 800 0.75rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: var(--ed-paper);
+}
+/* @end */
+
+/* @variant rules/column */
+/* Vertical column rule. Editio's vertical Separator sets aria-orientation. */
+.ed-rule[data-variant="column"] {
+  width: var(--ed-hair);
+  align-self: stretch;
+  min-height: 3rem;
+  background: currentColor;
+}
+.ed-rule[data-variant="column"][data-weight="heavy"] { width: var(--ed-thick); }
+/* @end */

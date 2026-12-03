@@ -1,0 +1,209 @@
+/* @variant buttons/base */
+.ed-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 0.95em 1.5em;
+  font: 700 0.8125rem/1 var(--ed-font-display);
+  font-stretch: 105%;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ed-ink);
+  background: transparent;
+  border: 1.5px solid var(--ed-ink);
+  border-radius: var(--ed-radius);
+  cursor: pointer;
+  transition: transform 0.25s var(--ed-ease), box-shadow 0.25s var(--ed-ease),
+    background-color 0.25s, color 0.25s, background-size 0.3s var(--ed-ease), --ed-r 0.35s, --ed-m 0.35s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ed-btn:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 4px; }
+.ed-btn:disabled,
+.ed-btn[aria-disabled="true"] { opacity: 0.38; cursor: not-allowed; pointer-events: none; }
+/* @end */
+
+/* @variant buttons/offset */
+/* Hard offset shadow, like a misregistered second colour. Presses flat. */
+.ed-btn[data-variant="offset"] {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  box-shadow: 4px 4px 0 var(--ed-accent);
+}
+.ed-btn[data-variant="offset"]:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ed-accent); }
+.ed-btn[data-variant="offset"]:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ed-accent); }
+/* @end */
+
+/* @variant buttons/rule */
+/* A link-weight button: heavy underline, arrow that walks out on hover. */
+.ed-btn[data-variant="rule"] {
+  padding: 0.5em 0;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+}
+.ed-btn[data-variant="rule"]::after {
+  content: "";
+  width: 1.15em;
+  height: 1.15em;
+  background: currentColor;
+  -webkit-mask: var(--ed-i-arrow) center / contain no-repeat;
+  mask: var(--ed-i-arrow) center / contain no-repeat;
+  transition: transform 0.3s var(--ed-ease);
+}
+.ed-btn[data-variant="rule"]:hover { background-size: 100% 5px; }
+.ed-btn[data-variant="rule"]:hover::after { transform: translateX(0.35em); }
+/* @end */
+
+/* @variant buttons/highlight */
+/* Highlighter swipe. The bar rises to fill the whole word on hover. */
+.ed-btn[data-variant="highlight"] {
+  padding: 0.35em 0.2em;
+  border: 0;
+  background: linear-gradient(var(--ed-accent), var(--ed-accent)) 0 100% / 100% 0.32em no-repeat;
+  font-size: 1rem;
+}
+.ed-btn[data-variant="highlight"]:hover { background-size: 100% 100%; color: var(--ed-on-accent); }
+/* @end */
+
+/* @variant buttons/swash */
+/* Didone italic in a hairline capsule. Fills with ink. */
+.ed-btn[data-variant="swash"] {
+  padding: 0.5em 1.7em 0.58em;
+  font: italic 500 1.4rem/1 var(--ed-font-swash);
+  letter-spacing: 0;
+  text-transform: none;
+  border-width: 1px;
+  border-radius: 999px;
+  background: var(--ed-paper);
+}
+.ed-btn[data-variant="swash"]:hover { background: var(--ed-ink); color: var(--ed-paper); }
+/* @end */
+
+/* @variant buttons/stamp */
+/* Rotating postmark. Text rides a circle; centre arrow tilts on hover. */
+.ed-btn[data-variant="stamp"] {
+  width: 7.5rem;
+  height: 7.5rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ed-accent);
+  color: var(--ed-on-accent);
+  border: 0;
+}
+.ed-btn[data-variant="stamp"] svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: ed-spin 16s linear infinite;
+}
+.ed-btn[data-variant="stamp"] text {
+  fill: currentColor;
+  font: 700 9.6px var(--ed-font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ed-btn[data-variant="stamp"] .ed-ico {
+  width: 1.9rem;
+  height: 1.9rem;
+  background: currentColor;
+  -webkit-mask: var(--ed-i-arrow) center / contain no-repeat;
+  mask: var(--ed-i-arrow) center / contain no-repeat;
+  transform: rotate(-45deg);
+  transition: transform 0.35s var(--ed-ease);
+}
+.ed-btn[data-variant="stamp"]:hover .ed-ico { transform: rotate(0deg); }
+.ed-btn[data-variant="stamp"]:hover svg { animation-duration: 5s; }
+@keyframes ed-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ed-btn[data-variant="stamp"] svg { animation: none; } }
+/* @end */
+
+/* @variant buttons/roll */
+/* Label rolls up and a second copy arrives. Pure text-shadow, no duplicate DOM. */
+.ed-btn[data-variant="roll"] {
+  padding: 1.05em 1.7em;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  overflow: hidden;
+}
+.ed-btn[data-variant="roll"] .ed-roll { display: block; height: 1.2em; line-height: 1.2; overflow: hidden; }
+.ed-btn[data-variant="roll"] .ed-roll > span {
+  display: block;
+  text-shadow: 0 1.2em var(--ed-accent);
+  transition: transform 0.4s var(--ed-ease);
+}
+.ed-btn[data-variant="roll"]:hover .ed-roll > span { transform: translateY(-1.2em); }
+/* @end */
+
+/* @variant buttons/crop */
+/* Crop marks at the corners. On hover the marks grow until they close the box. */
+.ed-btn[data-variant="crop"] {
+  --ed-m: 9px;
+  padding: 1.1em 1.9em;
+  border: 0;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / var(--ed-m) 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 0 0 / 1.5px var(--ed-m) no-repeat,
+    linear-gradient(currentColor 0 0) 100% 0 / var(--ed-m) 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 100% 0 / 1.5px var(--ed-m) no-repeat,
+    linear-gradient(currentColor 0 0) 0 100% / var(--ed-m) 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 0 100% / 1.5px var(--ed-m) no-repeat,
+    linear-gradient(currentColor 0 0) 100% 100% / var(--ed-m) 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) 100% 100% / 1.5px var(--ed-m) no-repeat;
+}
+.ed-btn[data-variant="crop"]:hover { --ed-m: 50.5%; }
+/* @end */
+
+/* @variant buttons/halftone */
+/* Dots swell from nothing until the button is solid ink. */
+.ed-btn[data-variant="halftone"] {
+  --ed-r: 0px;
+  background: radial-gradient(circle at center, var(--ed-ink) var(--ed-r), transparent calc(var(--ed-r) + 0.6px)) 0 0 / 7px 7px;
+  background-color: var(--ed-paper);
+  transition: --ed-r 0.45s var(--ed-ease), color 0.2s 0.15s;
+}
+.ed-btn[data-variant="halftone"]:hover { --ed-r: 5.2px; color: var(--ed-paper); }
+/* @end */
+
+/* @variant buttons/read */
+/* Label plus a ringed arrow. The ring floods with the accent colour. */
+.ed-btn[data-variant="read"] { padding: 0; border: 0; gap: 1em; }
+.ed-btn[data-variant="read"] .ed-ico {
+  display: grid;
+  place-items: center;
+  width: 2.7em;
+  height: 2.7em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+}
+.ed-btn[data-variant="read"] .ed-ico::after {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: var(--ed-i-arrow) center / contain no-repeat;
+  mask: var(--ed-i-arrow) center / contain no-repeat;
+  transition: transform 0.35s var(--ed-ease);
+}
+.ed-btn[data-variant="read"]:hover .ed-ico { background: var(--ed-accent); border-color: var(--ed-accent); color: var(--ed-on-accent); }
+.ed-btn[data-variant="read"]:hover .ed-ico::after { transform: rotate(-45deg); }
+/* @end */
+
+/* @variant buttons/menu */
+/* The masthead "Menu" control: label plus two rules that part on hover. */
+.ed-btn[data-variant="menu"] { padding: 0.5em 0; border: 0; gap: 0.9em; font-size: 0.875rem; }
+.ed-btn[data-variant="menu"] .ed-bars {
+  width: 1.7rem;
+  height: 0.62rem;
+  background:
+    linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) 100% 100% / 100% 2px no-repeat;
+  transition: background-size 0.3s var(--ed-ease);
+}
+.ed-btn[data-variant="menu"]:hover .ed-bars { background-size: 55% 2px, 55% 2px; }
+/* @end */
