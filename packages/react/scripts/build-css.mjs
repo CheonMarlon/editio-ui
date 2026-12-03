@@ -10,7 +10,7 @@ const files = ["tokens", "buttons", "choices", "fields", "backgrounds", "type", 
 
 await mkdir(join(dist, "editorial"), { recursive: true });
 
-const banner = `/*! Editio Editorial. Plain CSS, no runtime. https://github.com/ (MIT) */\n`;
+const banner = `/*! Editio Editorial. Plain CSS, no runtime. https://github.com/CheonMarlon/editio-ui (MIT) */\n`;
 let out = banner;
 for (const name of files) {
   const css = await readFile(join(src, `${name}.css`), "utf8");

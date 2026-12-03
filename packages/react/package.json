@@ -1,6 +1,6 @@
 {
   "name": "@editio-ui/react",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Headless, accessible React components, plus an editorial design layer (plain CSS) for print-style sites.",
   "license": "MIT",
   "type": "module",
@@ -64,5 +64,13 @@
     "css",
     "typescript"
   ],
-  "homepage": "https://www.npmjs.com/package/@editio-ui/react"
+  "homepage": "https://editio-ui.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CheonMarlon/editio-ui.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/CheonMarlon/editio-ui/issues"
+  }
 }

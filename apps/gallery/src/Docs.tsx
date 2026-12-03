@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { copyText, load, save } from "./hooks";
-import { PACKAGE, RELEASED } from "./docs-config";
+import { PACKAGE } from "./docs-config";
 
 /* ------------------------------------------------------------ building blocks */
 
@@ -95,6 +95,7 @@ function Introduction() {
         accessible, unstyled components, and a plain-CSS design layer that gives native HTML elements the look of a
         printed page.
       </p>
+      <p>Explore the <a href="https://editio-ui.vercel.app/">live gallery</a>, install from <a href="https://www.npmjs.com/package/@editio-ui/react">npm</a>, or contribute on <a href="https://github.com/CheonMarlon/editio-ui">GitHub</a>. The gallery includes both React primitives and CSS-only editorial patterns.</p>
       <Section id="parts" title="What is in the box">
         <Table
           head={["Part", "What it is", "Needs JavaScript?"]}
@@ -145,29 +146,16 @@ function Installation() {
       <p className="doc-lede">Add Editio to any React project in a couple of minutes. You will need React 18 or later.</p>
 
       <Section id="install" title="1. Install the package">
-        {RELEASED ? (
-          <Install pkgs={PACKAGE} />
-        ) : (
-          <>
-            <Callout title="Pre-release">
-              <p>
-                Editio is not on npm yet. Until the first release, build it from source and install the packed file.
-                After release, this step becomes a single install command.
-              </p>
-            </Callout>
-            <Code>{`git clone <the Editio repository>
-cd editio
-pnpm install
-pnpm --filter ${PACKAGE} build
-cd packages/react
-pnpm pack`}</Code>
-            <p>This creates a <code>.tgz</code> file. Install it in your project from wherever it was saved:</p>
-            <Install pkgs="./path/to/editio-ui-react-0.0.0.tgz" />
-          </>
-        )}
+        <Install pkgs={PACKAGE} />
+        <p>Published on <a href="https://www.npmjs.com/package/@editio-ui/react">npm</a>. Source and issues are on <a href="https://github.com/CheonMarlon/editio-ui">GitHub</a>.</p>
+        <Callout title="Version compatibility"><p>The new editorial plates in this website require version 0.1.2 or their copied CSS. Until that release is published, use the gallery's standalone HTML and CSS for those plates.</p></Callout>
         <p>Editio lists React and React DOM as peer dependencies, so it uses the copy your app already has.</p>
       </Section>
 
+      <Section id="upgrade" title="Updating an existing project">
+        <Code>{`npm install ${PACKAGE}@latest\nnpm view ${PACKAGE} version`}</Code>
+        <p>Check the installed version before copying examples from a newer gallery release.</p>
+      </Section>
       <Section id="styles" title="2. Import the styles">
         <p>One stylesheet carries the tokens, all five themes and every component. Import it once, near the top of your app.</p>
         <Code lang="tsx">{`import "${PACKAGE}/editorial.css";`}</Code>
@@ -263,6 +251,9 @@ function Usage() {
         </ul>
       </Section>
 
+      <Section id="assets" title="Images and standalone snippets">
+        <p>Replace gallery sample image paths with your own assets. When copying CSS, include the token block and all listed dependencies. CSS-only patterns do not require a React import.</p>
+      </Section>
       <Section id="interactive" title="Interactive pieces without scripts">
         <p>
           Accordions, tabs, menus, filters, carousels and tooltips are built from native elements and CSS selectors,
@@ -329,7 +320,7 @@ function Theming() {
       </Section>
 
       <Section id="dark" title="Dark mode">
-        <p>Dark mode is just another theme. Apply graphite when the visitor prefers dark:</p>
+        <p>Dark mode is an explicit theme. Use your application state or a media query listener to set the graphite attribute. The library does not automatically persist a theme.</p>
         <Code lang="css">{`@media (prefers-color-scheme: dark) {
   :root { /* paste the graphite tokens here */ }
 }`}</Code>
@@ -346,7 +337,7 @@ function Motion() {
 
       <Section id="reduced" title="Reduced motion">
         <p>
-          Every animation has a <code>prefers-reduced-motion: reduce</code> rule. Marquees, tickers and loops stop,
+          Animated gallery patterns include <code>prefers-reduced-motion: reduce</code> rules. Marquees, tickers and loops stop,
           entrance animations are skipped, and each piece settles in its finished state. Nothing is ever left hidden.
           Test it by turning on “Reduce motion” in your operating system.
         </p>
@@ -356,7 +347,7 @@ function Motion() {
         <p>
           A few pieces use newer features: scroll-driven animation (reading progress, timeline, carousel edges, and the
           highlighter sweep when you add data-scroll), animated custom properties (count-up figures) and animated accordion height. Browsers
-          without them show the plain, finished version. Nothing breaks.
+          without them show the plain, finished version. Test the fallback in your target browsers.
         </p>
         <Table
           head={["Feature", "Used by", "Without it"]}
@@ -398,7 +389,7 @@ function Accessibility() {
           <li>Focus is always visible, drawn in the accent colour with an offset.</li>
           <li>Radio groups use one tab stop and arrow-key movement, as the browser intends.</li>
           <li>Motion respects the visitor's reduced-motion setting.</li>
-          <li>The component suite is tested with axe-core.</li>
+          <li>The source includes component tests and axe-core checks. These are not a certification of WCAG compliance.</li>
         </ul>
       </Section>
 
@@ -433,6 +424,7 @@ function Components() {
         The React package exports seven components. Each is a thin layer over a native element, so every standard
         attribute and event also works.
       </p>
+      <Callout title="CSS patterns are not React exports"><p>Gallery plates such as the masthead, bibliography and contact sheet use native HTML and editorial CSS. Import the seven primitives only when you need their React API.</p></Callout>
       <Section id="button" title="Button">
         <p>A native <code>&lt;button&gt;</code>. Unlike a bare button, <code>type</code> defaults to <code>"button"</code>, so it never submits a form by accident.</p>
         <Table head={["Prop", "Type", "Notes"]} rows={[[c("type"), c('"button" | "submit" | "reset"'), 'Defaults to "button"'], [c("…native"), "ComponentProps<'button'>", "All native attributes and handlers"]]} />
@@ -478,6 +470,8 @@ function Components() {
 }
 
 const faq: [string, ReactNode][] = [
+  ["Where can I install Editio?", <>Install {c("@editio-ui/react")} from <a href="https://www.npmjs.com/package/@editio-ui/react">npm</a>. See <a href="#/docs/installation">Installation</a>.</>],
+  ["Why is a new plate unstyled?", "Check your installed version and CSS import. New gallery plates require 0.1.2 or the standalone CSS copied from the gallery."],
   ["Is Editio free?", "Yes. It is open source under the MIT licence, free for personal and commercial work."],
   ["Do I have to use React?", "No. The editorial CSS is plain CSS and works with any framework or none. Only the components need React."],
   ["Can I use only the CSS?", <>Yes. Import {c("editorial.css")} or copy the rules for a single piece from the gallery.</>],
@@ -486,7 +480,7 @@ const faq: [string, ReactNode][] = [
   ["How do I change the fonts?", <>Set the {c("--ed-font-*")} tokens. See <a href="#/docs/theming">Theming</a>.</>],
   ["Why is the look not themeable per component?", "It is: use tokens for everything at once, or copy a piece's CSS and edit it. Pieces are small on purpose."],
   ["Which browsers are supported?", "Current Chrome, Edge, Firefox and Safari. Newer effects are progressive enhancement; see Motion for what degrades."],
-  ["How do I report a bug or suggest a component?", "Open an issue in the project repository. A small reproduction helps most."],
+  ["How do I report a bug or suggest a component?", <>Open an issue on <a href="https://github.com/CheonMarlon/editio-ui/issues">GitHub</a>. Include your package version and a small reproduction.</>],
 ];
 
 function Faq() {

@@ -1,3 +1,4 @@
+import { edition } from "./edition.ts";
 import { buttons, checkboxes, radios, switches } from "./controls.ts";
 import { backgrounds, fields, rules, textareas } from "./surfaces.ts";
 import { typeset } from "./typeset.ts";
@@ -22,4 +23,5 @@ export const variants: Variant[] = [
   ...feedback,
   ...motion,
   ...showcase,
+  ...edition,
 ];

@@ -4,6 +4,8 @@ An editorial design layer and headless React components for print-inspired websi
 
 [![npm version](https://img.shields.io/npm/v/@editio-ui/react)](https://www.npmjs.com/package/@editio-ui/react)
 
+[Live gallery and documentation](https://editio-ui.vercel.app/) · [GitHub](https://github.com/CheonMarlon/editio-ui)
+
 ## Installation
 
 Editio is available on [npm](https://www.npmjs.com/package/@editio-ui/react).
@@ -66,7 +68,7 @@ Requires Node 22.22.2+ (the test tooling needs it) and pnpm.
 A plain-CSS editorial look for the same native elements: print-style buttons,
 checkboxes, switches, radios, fields, rules, backgrounds (newsprint, halftone,
 hatching, crop marks) and type pieces (masthead, swash headline, ticker, cards).
-105 plates, 5 themes, no runtime JavaScript. Includes interactive pieces (accordion, tabs, tooltip, menu, filter, carousel) and animated ones (rising headlines, marquee, count-up figures, charts, timelines). Every animation stops under `prefers-reduced-motion`.
+111 plates, 5 themes, no runtime JavaScript. Includes interactive pieces (accordion, tabs, tooltip, menu, filter, carousel) and animated ones (rising headlines, marquee, count-up figures, charts, timelines). Every animation stops under `prefers-reduced-motion`.
 
 ```ts
 import "@editio-ui/react/editorial.css";   // tokens + every component
@@ -97,3 +99,7 @@ pnpm --filter gallery test         # checks every plate's CSS and React snippet
 ## License
 
 MIT (as declared in the package manifest).
+
+## New in 0.1.2 (pending npm publication)
+
+Six CSS-only plates: publication masthead, contributor byline, annotated bibliography, contact sheet, correction notice and colophon. The seven React primitives remain unchanged.
